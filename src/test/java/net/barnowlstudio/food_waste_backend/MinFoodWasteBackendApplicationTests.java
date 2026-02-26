@@ -13,7 +13,7 @@ class MinFoodWasteBackendApplicationTests {
 
 	@Test
 	public void dummyTest(){
-		Assertions.assertTrue(true);
+		Assertions.assertTrue(false);
 	}
 
 }
