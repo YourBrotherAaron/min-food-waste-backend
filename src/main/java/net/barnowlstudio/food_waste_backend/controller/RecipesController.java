@@ -2,6 +2,7 @@ package net.barnowlstudio.food_waste_backend.controller;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.RandomRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
@@ -13,12 +14,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/recipes")
 @CrossOrigin(origins = "*")             // TODO: Eventually move it to a config class
+@RequiredArgsConstructor
 public class RecipesController {
     private final ISpoonacularService spoonacularService;
-
-    public RecipesController(ISpoonacularService spoonacularService) {
-        this.spoonacularService = spoonacularService;
-    }
 
     @GetMapping("/load-recipes")
     public ResponseEntity<RandomRecipesResponse> getRandomRecipes(@RequestParam(defaultValue = "30") @Min(1) @Max(30) int number) {

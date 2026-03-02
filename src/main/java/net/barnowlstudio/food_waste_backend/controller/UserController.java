@@ -2,6 +2,7 @@ package net.barnowlstudio.food_waste_backend.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
 import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
@@ -14,12 +15,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/users")
 @CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class UserController {
     private final IUserService userService;
-
-    public UserController(IUserService userService){
-        this.userService = userService;
-    }
 
     @PostMapping
     public ResponseEntity<CreateUserResponse> createUser(@Valid @RequestBody CreateUserRequest request){
