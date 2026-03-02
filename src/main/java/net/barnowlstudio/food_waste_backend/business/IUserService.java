@@ -11,9 +11,7 @@ public interface IUserService {
 
     CreateUserResponse createUser(CreateUserRequest createUserRequest);
 
-    // TODO :Implement later
     void updateUser (Long userId, UpdateUserRequest request);
 
-    //TODO :Implement later
     void changePassword(Long userId, ChangePasswordRequest request);
 }

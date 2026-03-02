@@ -20,8 +20,8 @@ public class RecipesController {
         this.spoonacularService = spoonacularService;
     }
 
-    @GetMapping("/random")
-    public ResponseEntity<RandomRecipesResponse> getRandomRecipes(@RequestParam(defaultValue = "6") @Min(1) @Max(7) int number) {
+    @GetMapping("/load-recipes")
+    public ResponseEntity<RandomRecipesResponse> getRandomRecipes(@RequestParam(defaultValue = "30") @Min(1) @Max(30) int number) {
         RandomRecipesResponse response = spoonacularService.getRandomRecipes(number);
         return ResponseEntity.ok(response);
     }

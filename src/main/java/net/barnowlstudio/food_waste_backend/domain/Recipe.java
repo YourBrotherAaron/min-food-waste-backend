@@ -4,11 +4,10 @@ import lombok.*;
 
 import java.util.List;
 
-//@Data                     //Lombok: Auto-create getters/setters
 @Getter
-@Builder                    //Lombok: Creates constructor with all fields
-@NoArgsConstructor          //Lombok: Creates empty constructor
-@AllArgsConstructor         //Lombok: Creates constructor with all fields
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Recipe {
     private Long id;
     private String title;

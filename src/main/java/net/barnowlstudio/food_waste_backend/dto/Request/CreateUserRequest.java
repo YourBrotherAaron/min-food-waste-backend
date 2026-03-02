@@ -17,6 +17,10 @@ public class CreateUserRequest {
     private String email;
 
     @NotBlank
+    @NotNull
+    private String name;
+
+    @NotBlank
     @Size(min = 6, message = "Password must be at least 6 characters long")
     private String password;
 
