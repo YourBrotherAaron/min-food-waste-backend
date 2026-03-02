@@ -8,12 +8,9 @@ import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.IUserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.savedrequest.SavedCookie;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.swing.text.html.parser.Entity;
