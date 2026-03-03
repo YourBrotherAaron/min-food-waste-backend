@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.domain;
 
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
