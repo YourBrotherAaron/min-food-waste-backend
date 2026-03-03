@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
 import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
@@ -8,12 +9,8 @@ import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.IUserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
-import javax.swing.text.html.parser.Entity;
 
 @Service
 public class UserService implements IUserService {
@@ -28,9 +25,7 @@ public class UserService implements IUserService {
     @Override
     public GetUserByIdResponse getUserById(Long id) {
         UserEntity user = userRepository.getById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "user with id " + id + " not found."
-                ));
+                .orElseThrow(() -> new UserNotFoundException(id, "/users/"));
 
         return GetUserByIdResponse.builder()
                 .id(user.getId())
@@ -41,10 +36,6 @@ public class UserService implements IUserService {
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match");
-        }
-
         UserEntity entity = UserEntity.builder()
                 .name(request.getName())
                 .email(request.getEmail())

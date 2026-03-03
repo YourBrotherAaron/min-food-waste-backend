@@ -13,13 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UpdateUserRequest {
-
-    @NotBlank
-    @NotNull
-    private String name;
-
-    @NotBlank
-    @NotNull
-    @Email
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be a valid email address")
     private String email;
+
+    @NotBlank(message = "Name is required")
+    private String name;
 }
