@@ -1,9 +1,9 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
+import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RandomRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
 import org.springframework.http.ResponseEntity;
@@ -19,8 +19,10 @@ public class RecipesController {
     private final ISpoonacularService spoonacularService;
 
     @GetMapping("/load-recipes")
-    public ResponseEntity<RandomRecipesResponse> getRandomRecipes(@RequestParam(defaultValue = "30") @Min(1) @Max(30) int number) {
-        RandomRecipesResponse response = spoonacularService.getRandomRecipes(number);
+    public ResponseEntity<PagedRecipesResponse> getRecipes(
+            @RequestParam(defaultValue = "0") @Min(0) int offset
+    ) {
+        PagedRecipesResponse response = spoonacularService.getRecipes(offset);
         return ResponseEntity.ok(response);
     }
 

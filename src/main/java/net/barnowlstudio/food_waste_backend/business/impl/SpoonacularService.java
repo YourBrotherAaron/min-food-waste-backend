@@ -1,7 +1,9 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.business.converters.RecipeConverter;
+import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRandomRecipesResponse;
@@ -23,31 +25,48 @@ public class SpoonacularService implements ISpoonacularService {
     @Value("${spoonacular.api.key}")
     private String apiKey;
 
+    @Value("${spoonacular.recipes.pageSize:30}")
+    private int pageSize;
+
     public SpoonacularService(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
+    // TODO : Random can create duplicates, find a batter way to minimise duplicates
     @Override
-    public RandomRecipesResponse getRandomRecipes(int numberOfRecipes){
+    public PagedRecipesResponse getRecipes(int offset){
         String url = String.format(
-                "https://api.spoonacular.com/recipes/random?apiKey=%s&number=%d",
+                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&offset=%d&sort=random&addRecipeInformation=true&fillIngredients=true",
                 apiKey,
-                numberOfRecipes
+                pageSize,
+                offset
         );
 
-        SpoonacularRandomRecipesResponse spoonacularResponse = restTemplate.getForObject(url, SpoonacularRandomRecipesResponse.class);
+        SpoonacularComplexSearchResponse spoonacularResponse =
+                restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
 
-        if (spoonacularResponse == null || spoonacularResponse.getRecipes() == null) {
+        if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
 
-        List<RecipeResponse> recipes = spoonacularResponse.getRecipes()
+        List<RecipeResponse> recipes = spoonacularResponse.getResults()
                 .stream()
                 .map(RecipeConverter::toDomain)
                 .map(RecipeConverter::toResponse)
                 .toList();
 
-        return RandomRecipesResponse.builder().recipes(recipes).build();
+        int totalResults = spoonacularResponse.getTotalResults();
+        int nextOffset = offset + pageSize;
+        boolean hasMore = nextOffset < totalResults;
+
+        return PagedRecipesResponse.builder()
+                .recipes(recipes)
+                .offset(offset)
+                .pageSize(pageSize)
+                .totalResults(totalResults)
+                .nextOffset(nextOffset)
+                .hasMore(hasMore)
+                .build();
     }
 
     @Override
