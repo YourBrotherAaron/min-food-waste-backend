@@ -22,8 +22,16 @@ public class FakeUserRepository implements IUserRepository {
         return user;
     }
 
-    public Optional<UserEntity> getById(long id) {
+    public Optional<UserEntity> findById(Long id) {
         return Optional.ofNullable(savedUsers.get(id));
+    }
+
+    public Optional<UserEntity> findByEmail(String email) {
+        if (email == null || email.isBlank()) return Optional.empty();
+
+        return savedUsers.values().stream()
+                .filter(u -> u.getEmail() != null && u.getEmail().equalsIgnoreCase(email))
+                .findFirst();
     }
 
     public void updateUser(UserEntity user) {

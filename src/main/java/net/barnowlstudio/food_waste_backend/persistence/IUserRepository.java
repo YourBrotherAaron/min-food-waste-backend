@@ -6,6 +6,7 @@ import java.util.Optional;
 
 public interface IUserRepository {
     UserEntity save(UserEntity user);
-    Optional<UserEntity> getById(long id);
+    Optional<UserEntity> findById(Long id);
+    Optional<UserEntity> findByEmail(String email);
     void updateUser(UserEntity user);
 }
