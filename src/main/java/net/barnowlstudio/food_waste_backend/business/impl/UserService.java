@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
 import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
@@ -36,6 +37,11 @@ public class UserService implements IUserService {
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
+
+        if (userRepository.findByEmail(request.getEmail()).isPresent()){
+            throw new DuplicateEmailException(request.getEmail());
+        }
+
         UserEntity entity = UserEntity.builder()
                 .name(request.getName())
                 .email(request.getEmail())
