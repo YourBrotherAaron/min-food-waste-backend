@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.RandomRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;

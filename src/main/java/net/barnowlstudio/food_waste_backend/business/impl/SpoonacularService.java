@@ -6,8 +6,6 @@ import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeRespon
 import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
-import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRandomRecipesResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.RandomRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -45,6 +43,7 @@ public class SpoonacularService implements ISpoonacularService {
         SpoonacularComplexSearchResponse spoonacularResponse =
                 restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
 
+        // TODO: Custom responde for unable to access SpoonAcular
         if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
