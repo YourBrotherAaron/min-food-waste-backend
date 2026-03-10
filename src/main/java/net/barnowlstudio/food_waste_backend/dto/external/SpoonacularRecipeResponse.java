@@ -11,5 +11,4 @@ public class SpoonacularRecipeResponse {
     private String image;
     private Integer readyInMinutes;
     private Integer servings;
-    private List<SpoonacularIngredient> extendedIngredients;
 }

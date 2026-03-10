@@ -31,6 +31,7 @@ public class SpoonacularService implements ISpoonacularService {
     }
 
     // TODO : Random can create duplicates, find a batter way to minimise duplicates
+    // TODO: Remove everything to do with URL/HHTPS from service
     @Override
     public PagedRecipesResponse getRecipes(int offset){
         String url = String.format(

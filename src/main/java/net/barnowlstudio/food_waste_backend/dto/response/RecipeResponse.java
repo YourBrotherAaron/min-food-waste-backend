@@ -17,5 +17,4 @@ public class RecipeResponse {
     private String imageUrl;
     private Integer readyInMinutes;
     private Integer servings;
-    private List<String> ingredients;
 }

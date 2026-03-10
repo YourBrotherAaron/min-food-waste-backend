@@ -15,7 +15,6 @@ public class RecipeConverter {
                 .imageUrl(spoonacularRecipe.getImage())
                 .readyInMinutes(spoonacularRecipe.getReadyInMinutes())
                 .servings(spoonacularRecipe.getServings())
-                .ingredients(extractIngredientNames(spoonacularRecipe))
                 .build();
     }
 
@@ -26,18 +25,6 @@ public class RecipeConverter {
                 .imageUrl(recipe.getImageUrl())
                 .readyInMinutes(recipe.getReadyInMinutes())
                 .servings(recipe.getServings())
-                .ingredients(recipe.getIngredients())
                 .build();
-    }
-
-    private static List<String> extractIngredientNames(SpoonacularRecipeResponse spoonacularRecipe){
-        if (spoonacularRecipe.getExtendedIngredients() == null){
-            return List.of();
-        }
-
-        return spoonacularRecipe.getExtendedIngredients()
-                .stream()
-                .map(SpoonacularIngredient::getOriginal)
-                .toList();
     }
 }
