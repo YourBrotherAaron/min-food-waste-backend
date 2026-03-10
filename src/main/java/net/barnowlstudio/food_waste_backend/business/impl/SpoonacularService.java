@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,6 +18,7 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
+@Profile("real")
 public class SpoonacularService implements ISpoonacularService {
     private final RestTemplate restTemplate;
 
@@ -31,11 +33,10 @@ public class SpoonacularService implements ISpoonacularService {
     }
 
     // TODO : Random can create duplicates, find a batter way to minimise duplicates
-    // TODO: Remove everything to do with URL/HHTPS from service
     @Override
     public PagedRecipesResponse getRecipes(int offset){
         String url = String.format(
-                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&offset=%d&sort=random&addRecipeInformation=true&fillIngredients=true",
+                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&offset=%d&sort=random&addRecipeInformation=true&type=main course",
                 apiKey,
                 pageSize,
                 offset
