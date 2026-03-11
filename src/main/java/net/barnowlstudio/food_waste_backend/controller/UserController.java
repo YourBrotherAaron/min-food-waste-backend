@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.business.IUserService;
 import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<CreateUserResponse> createUser(@Valid @RequestBody CreateUserRequest request){
-        CreateUserResponse response = userService.createUser(request);
+        UserEntity user = UserEntity.builder()
+                .name(request.getName())
+                .email(request.getEmail())
+                .password(request.getPassword())
+                .build();
+
+        CreateUserResponse response = userService.createUser(user);
         return ResponseEntity.ok(response);
     }
 

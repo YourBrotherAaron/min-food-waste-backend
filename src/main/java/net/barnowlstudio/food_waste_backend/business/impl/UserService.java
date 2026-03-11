@@ -36,19 +36,14 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public CreateUserResponse createUser(CreateUserRequest request) {
+    public CreateUserResponse createUser(UserEntity userEntity) {
 
-        if (userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new DuplicateEmailException(request.getEmail());
+        if (userRepository.findByEmail(userEntity.getEmail()).isPresent()){
+            throw new DuplicateEmailException(userEntity.getEmail());
         }
 
-        UserEntity entity = UserEntity.builder()
-                .name(request.getName())
-                .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .build();
-
-        UserEntity saved = userRepository.save(entity);
+        userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
+        UserEntity saved = userRepository.save(userEntity);
 
         return CreateUserResponse.builder()
                 .id(saved.getId())
@@ -56,11 +51,13 @@ public class UserService implements IUserService {
                 .build();
     }
 
+    // UpdateUserRequest should be changed with something else
     @Override
     public void updateUser(Long userId, UpdateUserRequest request) {
 
     }
 
+    // ChangePasswordRequest should be changed to something else
     @Override
     public void changePassword(Long userId, ChangePasswordRequest request) {
 

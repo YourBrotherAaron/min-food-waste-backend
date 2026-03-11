@@ -5,11 +5,12 @@ import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.Request.UpdateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 
 public interface IUserService {
     GetUserByIdResponse getUserById(Long id);
 
-    CreateUserResponse createUser(CreateUserRequest createUserRequest);
+    CreateUserResponse createUser(UserEntity createUserRequest);
 
     void updateUser (Long userId, UpdateUserRequest request);
 
