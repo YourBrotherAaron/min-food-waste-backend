@@ -69,7 +69,7 @@ public class UserServiceTest {
         when(userRepository.findByEmail("testEmail@gmail.com"))
                 .thenReturn(Optional.empty());
 
-        when(passwordEncoder.encode("password"))
+        when(passwordEncoder.encode(userEntity.getPassword()))
                 .thenReturn("encodedPassword");
 
         when(userRepository.save(userEntity))

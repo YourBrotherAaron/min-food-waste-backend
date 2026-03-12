@@ -10,10 +10,4 @@ class MinFoodWasteBackendApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
-	@Test
-	public void dummyTest(){
-		Assertions.assertTrue(true);
-	}
-
 }
