@@ -15,6 +15,9 @@ public class RecipeResponse {
     private Long id;
     private String title;
     private String imageUrl;
-    private Integer readyInMinutes;
-    private Integer servings;
+    private Long readyInMinutes;
+    private Long servings;
+    private String summary;
+
+    private boolean isFavorite;
 }

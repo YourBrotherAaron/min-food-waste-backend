@@ -1,7 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.converters;
 
 import net.barnowlstudio.food_waste_backend.domain.Recipe;
-import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularIngredient;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
 

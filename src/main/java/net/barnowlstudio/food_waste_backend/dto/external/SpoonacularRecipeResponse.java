@@ -9,6 +9,7 @@ public class SpoonacularRecipeResponse {
     private Long id;
     private String title;
     private String image;
-    private Integer readyInMinutes;
-    private Integer servings;
+    private Long readyInMinutes;
+    private Long servings;
+    private String summary;
 }
