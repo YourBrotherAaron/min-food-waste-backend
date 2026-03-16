@@ -23,7 +23,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(6L)
                     .summary("A light and colorful caprese-inspired dish with fresh tomato, basil, and creamy cheese flavors.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(657379L)
@@ -32,7 +32,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("A warm and comforting pumpkin soup with a smooth texture and mildly sweet autumn flavor.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(1095938L)
@@ -41,7 +41,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(20L)
                     .servings(4L)
                     .summary("Shrimp cooked in a bright lemon, white wine, and herb sauce for a quick and elegant meal.")
-                    .isFavorite(true)
+                .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(639672L)
@@ -50,7 +50,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("A fresh coastal-style salad with creamy avocado, sweet grapes, and juicy shrimp.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(642619L)
@@ -59,7 +59,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(25L)
                     .servings(4L)
                     .summary("Tender salmon topped with a savory feta crust, perfect for a flavorful weeknight dinner.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(643059L)
@@ -68,7 +68,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(15L)
                     .servings(2L)
                     .summary("Quick-cooked flank steak paired with a fresh Mediterranean salad and bold garlic flavor.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(1157762L)
@@ -77,7 +77,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(250L)
                     .servings(8L)
                     .summary("A creamy slow-cooked white chicken chili packed with tender chicken and mild spices.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(635701L)
@@ -86,7 +86,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(6L)
                     .summary("A rich and hearty sausage-style dish with traditional Cajun-inspired flavor.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(511785L)
@@ -95,7 +95,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("A simple chicken fricassee with tender meat simmered in a creamy savory sauce.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(1039293L)
@@ -104,7 +104,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(490L)
                     .servings(8L)
                     .summary("Loaded nachos topped with slow-cooked pulled pork, melty cheese, and bold toppings.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(1681387L)
@@ -113,7 +113,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(1L)
                     .summary("A juicy turkey burger with parmesan richness and sweet caramelized onions.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(1487865L)
@@ -122,7 +122,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(100L)
                     .servings(6L)
                     .summary("A family-style casserole with classic cheeseburger flavors in a baked pasta dish.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(642695L)
@@ -131,7 +131,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("Savory burgers stuffed with creamy feta cheese for a rich and flavorful bite.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(643061L)
@@ -140,7 +140,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("Grilled flank steak served with a bright herb salsa for a fresh finishing touch.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(918784L)
@@ -149,7 +149,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(2L)
                     .summary("An Italian-style twist on nachos with baked chips, cheese, and savory toppings.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(642147L)
@@ -158,7 +158,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(8L)
                     .summary("A quick beef stroganoff with a creamy mushroom sauce, perfect for busy evenings.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(654504L)
@@ -167,7 +167,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(6L)
                     .summary("A traditional Filipino noodle dish with vegetables, meat, and savory seasoning.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(636366L)
@@ -176,7 +176,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(1L)
                     .summary("Brussels sprouts cooked with salted eggs for a bold, savory, and unique side dish.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(658290L)
@@ -185,7 +185,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(1L)
                     .summary("A simple and filling rice dish topped with fried egg and flavorful sausage.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(658269L)
@@ -194,7 +194,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(3L)
                     .summary("A light rice noodle salad tossed in a fragrant sesame oil dressing.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(633677L)
@@ -203,7 +203,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("A baked pasta dish layered with sauce and cheese for a comforting dinner.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(656743L)
@@ -212,7 +212,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(4L)
                     .summary("Juicy pork chops glazed with a sweet bourbon peach sauce.")
-                    .isFavorite(true)
+                    .healthScore(49.6f)
                     .build(),
             RecipeResponse.builder()
                     .id(636286L)
@@ -221,7 +221,7 @@ public class FakeSpoonAcularService implements ISpoonacularService {
                     .readyInMinutes(45L)
                     .servings(2L)
                     .summary("Delicate ravioli tossed in nutty brown butter with fragrant sage.")
-                    .isFavorite(false)
+                    .healthScore(49.6f)
                     .build()
     );
 

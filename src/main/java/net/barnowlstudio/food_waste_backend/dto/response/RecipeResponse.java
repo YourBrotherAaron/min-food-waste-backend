@@ -18,6 +18,5 @@ public class RecipeResponse {
     private Long readyInMinutes;
     private Long servings;
     private String summary;
-
-    private boolean isFavorite;
+    private Float healthScore;
 }

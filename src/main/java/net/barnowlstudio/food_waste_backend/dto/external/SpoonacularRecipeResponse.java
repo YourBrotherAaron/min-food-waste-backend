@@ -12,4 +12,5 @@ public class SpoonacularRecipeResponse {
     private Long readyInMinutes;
     private Long servings;
     private String summary;
+    private Float healthScore;
 }

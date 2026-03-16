@@ -14,6 +14,8 @@ public class RecipeConverter {
                 .imageUrl(spoonacularRecipe.getImage())
                 .readyInMinutes(spoonacularRecipe.getReadyInMinutes())
                 .servings(spoonacularRecipe.getServings())
+                .summary(spoonacularRecipe.getSummary())
+                .healthScore(spoonacularRecipe.getHealthScore())
                 .build();
     }
 
@@ -24,6 +26,8 @@ public class RecipeConverter {
                 .imageUrl(recipe.getImageUrl())
                 .readyInMinutes(recipe.getReadyInMinutes())
                 .servings(recipe.getServings())
+                .summary(recipe.getSummary())
+                .healthScore(recipe.getHealthScore())
                 .build();
     }
 }
