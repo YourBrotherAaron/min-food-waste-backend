@@ -1,12 +1,11 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
 import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
-import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;

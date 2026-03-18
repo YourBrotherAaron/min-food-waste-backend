@@ -2,9 +2,7 @@ package net.barnowlstudio.food_waste_backend.business.converters;
 
 import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
-
-import java.util.List;
+import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 
 public class RecipeConverter {
     public static Recipe toDomain(SpoonacularRecipeResponse spoonacularRecipe){

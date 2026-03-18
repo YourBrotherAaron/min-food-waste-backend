@@ -1,4 +1,4 @@
-package net.barnowlstudio.food_waste_backend.dto.response;
+package net.barnowlstudio.food_waste_backend.dto.response.user;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -7,9 +7,11 @@ import lombok.NoArgsConstructor;
 
 @Data
 @Builder
-@AllArgsConstructor
 @NoArgsConstructor
-public class CreateUserResponse {
+@AllArgsConstructor
+public class GetUserByIdResponse {
+
     private Long id;
     private String email;
+    private String name;
 }

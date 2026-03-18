@@ -1,8 +1,7 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
-import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
-import net.barnowlstudio.food_waste_backend.dto.response.CreateUserResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.persistence.IUserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;

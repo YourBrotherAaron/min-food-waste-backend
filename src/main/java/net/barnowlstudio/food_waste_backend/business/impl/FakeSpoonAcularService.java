@@ -1,8 +1,9 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
-import net.barnowlstudio.food_waste_backend.dto.response.PagedRecipesResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.RecipeResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -250,5 +251,10 @@ public class FakeSpoonAcularService implements ISpoonacularService {
     @Override
     public RecipeResponse getRecipeById(long recipeId) {
         return null;
+    }
+
+    @Override
+    public List<DetailedRecipeResponse> getBulkRecipesByIds(List<Long> recipeIds) {
+        return List.of();
     }
 }

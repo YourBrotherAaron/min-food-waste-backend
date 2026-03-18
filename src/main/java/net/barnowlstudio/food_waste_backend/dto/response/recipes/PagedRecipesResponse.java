@@ -1,4 +1,4 @@
-package net.barnowlstudio.food_waste_backend.dto.response;
+package net.barnowlstudio.food_waste_backend.dto.response.recipes;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
