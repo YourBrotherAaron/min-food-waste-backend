@@ -1,0 +1,209 @@
+[
+  {
+    "id": 654967,
+    "title": "Pastel Caprese",
+    "imageUrl": "https://img.spoonacular.com/recipes/654967-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 6,
+    "summary": "A light and colorful caprese-inspired dish with fresh tomato, basil, and creamy cheese flavors.",
+    "healthScore": 73.4
+  },
+  {
+    "id": 657379,
+    "title": "Pumpkin Soup",
+    "imageUrl": "https://img.spoonacular.com/recipes/657379-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "A warm and comforting pumpkin soup with a smooth texture and mildly sweet autumn flavor.",
+    "healthScore": 61.8
+  },
+  {
+    "id": 1095938,
+    "title": "Lemon, White Wine & Herb Shrimp",
+    "imageUrl": "https://img.spoonacular.com/recipes/1095938-312x231.jpg",
+    "readyInMinutes": 20,
+    "servings": 4,
+    "summary": "Shrimp cooked in a bright lemon, white wine, and herb sauce for a quick and elegant meal.",
+    "healthScore": 88.2
+  },
+  {
+    "id": 639672,
+    "title": "Coastal Avocado Salad with Grapes and Shrimp",
+    "imageUrl": "https://img.spoonacular.com/recipes/639672-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "A fresh coastal-style salad with creamy avocado, sweet grapes, and juicy shrimp.",
+    "healthScore": 54.9
+  },
+  {
+    "id": 642619,
+    "title": "Feta Encrusted Salmon",
+    "imageUrl": "https://img.spoonacular.com/recipes/642619-312x231.jpg",
+    "readyInMinutes": 25,
+    "servings": 4,
+    "summary": "Tender salmon topped with a savory feta crust, perfect for a flavorful weeknight dinner.",
+    "healthScore": 92.7
+  },
+  {
+    "id": 643059,
+    "title": "Flank Steak With Garlicky Mediterranean Salad",
+    "imageUrl": "https://img.spoonacular.com/recipes/643059-312x231.jpg",
+    "readyInMinutes": 15,
+    "servings": 2,
+    "summary": "Quick-cooked flank steak paired with a fresh Mediterranean salad and bold garlic flavor.",
+    "healthScore": 47.3
+  },
+  {
+    "id": 1157762,
+    "title": "Crock Pot White Chicken Chili",
+    "imageUrl": "https://img.spoonacular.com/recipes/1157762-312x231.jpg",
+    "readyInMinutes": 250,
+    "servings": 8,
+    "summary": "A creamy slow-cooked white chicken chili packed with tender chicken and mild spices.",
+    "healthScore": 35.6
+  },
+  {
+    "id": 635701,
+    "title": "Boudin",
+    "imageUrl": "https://img.spoonacular.com/recipes/635701-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 6,
+    "summary": "A rich and hearty sausage-style dish with traditional Cajun-inspired flavor.",
+    "healthScore": 22.1
+  },
+  {
+    "id": 511785,
+    "title": "Easy Chicken Fricassee",
+    "imageUrl": "https://img.spoonacular.com/recipes/511785-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "A simple chicken fricassee with tender meat simmered in a creamy savory sauce.",
+    "healthScore": 68.5
+  },
+  {
+    "id": 1039293,
+    "title": "Pulled Pork Nachos",
+    "imageUrl": "https://img.spoonacular.com/recipes/1039293-312x231.jpg",
+    "readyInMinutes": 490,
+    "servings": 8,
+    "summary": "Loaded nachos topped with slow-cooked pulled pork, melty cheese, and bold toppings.",
+    "healthScore": 14.8
+  },
+  {
+    "id": 1681387,
+    "title": "Parmesan Turkey Burger with Caramelized Onions",
+    "imageUrl": "https://img.spoonacular.com/recipes/1681387-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 1,
+    "summary": "A juicy turkey burger with parmesan richness and sweet caramelized onions.",
+    "healthScore": 57.2
+  },
+  {
+    "id": 1487865,
+    "title": "Easy Cheeseburger Casserole",
+    "imageUrl": "https://img.spoonacular.com/recipes/1487865-312x231.jpg",
+    "readyInMinutes": 100,
+    "servings": 6,
+    "summary": "A family-style casserole with classic cheeseburger flavors in a baked pasta dish.",
+    "healthScore": 29.4
+  },
+  {
+    "id": 642695,
+    "title": "Feta Stuffed Burgers",
+    "imageUrl": "https://img.spoonacular.com/recipes/642695-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "Savory burgers stuffed with creamy feta cheese for a rich and flavorful bite.",
+    "healthScore": 41.7
+  },
+  {
+    "id": 643061,
+    "title": "Flank Steak with Herbed Salsa",
+    "imageUrl": "https://img.spoonacular.com/recipes/643061-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "Grilled flank steak served with a bright herb salsa for a fresh finishing touch.",
+    "healthScore": 79.1
+  },
+  {
+    "id": 918784,
+    "title": "Baked Italian Nachos",
+    "imageUrl": "https://img.spoonacular.com/recipes/918784-312x231.png",
+    "readyInMinutes": 45,
+    "servings": 2,
+    "summary": "An Italian-style twist on nachos with baked chips, cheese, and savory toppings.",
+    "healthScore": 18.9
+  },
+  {
+    "id": 642147,
+    "title": "Easy Weeknight Beef Stroganoff",
+    "imageUrl": "https://img.spoonacular.com/recipes/642147-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 8,
+    "summary": "A quick beef stroganoff with a creamy mushroom sauce, perfect for busy evenings.",
+    "healthScore": 52.6
+  },
+  {
+    "id": 654504,
+    "title": "Pancit Bihon (Filipino Pancit)",
+    "imageUrl": "https://img.spoonacular.com/recipes/654504-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 6,
+    "summary": "A traditional Filipino noodle dish with vegetables, meat, and savory seasoning.",
+    "healthScore": 64.3
+  },
+  {
+    "id": 636366,
+    "title": "Brussels Sprouts With Salted Eggs",
+    "imageUrl": "https://img.spoonacular.com/recipes/636366-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 1,
+    "summary": "Brussels sprouts cooked with salted eggs for a bold, savory, and unique side dish.",
+    "healthScore": 83.5
+  },
+  {
+    "id": 658290,
+    "title": "Rice with Fried Egg and Sausage",
+    "imageUrl": "https://img.spoonacular.com/recipes/658290-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 1,
+    "summary": "A simple and filling rice dish topped with fried egg and flavorful sausage.",
+    "healthScore": 26.7
+  },
+  {
+    "id": 658269,
+    "title": "Rice noodle salad with sesame oil dressing",
+    "imageUrl": "https://img.spoonacular.com/recipes/658269-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 3,
+    "summary": "A light rice noodle salad tossed in a fragrant sesame oil dressing.",
+    "healthScore": 71.2
+  },
+  {
+    "id": 633677,
+    "title": "Baked Mostaccioli",
+    "imageUrl": "https://img.spoonacular.com/recipes/633677-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "A baked pasta dish layered with sauce and cheese for a comforting dinner.",
+    "healthScore": 33.8
+  },
+  {
+    "id": 656743,
+    "title": "Pork Chops With Bourbon Peach Glaze",
+    "imageUrl": "https://img.spoonacular.com/recipes/656743-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 4,
+    "summary": "Juicy pork chops glazed with a sweet bourbon peach sauce.",
+    "healthScore": 58.4
+  },
+  {
+    "id": 636286,
+    "title": "Brown Butter and Sage Ravioli",
+    "imageUrl": "https://img.spoonacular.com/recipes/636286-312x231.jpg",
+    "readyInMinutes": 45,
+    "servings": 2,
+    "summary": "Delicate ravioli tossed in nutty brown butter with fragrant sage.",
+    "healthScore": 45.1
+  }
+]
