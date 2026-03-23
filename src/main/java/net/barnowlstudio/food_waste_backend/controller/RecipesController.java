@@ -15,7 +15,6 @@ import java.util.List;
 @Validated
 @RestController
 @RequestMapping("/api/recipes")
-@CrossOrigin(origins = "*")             // TODO: Eventually move it to a config class
 @RequiredArgsConstructor
 public class RecipesController {
     private final ISpoonacularService spoonacularService;

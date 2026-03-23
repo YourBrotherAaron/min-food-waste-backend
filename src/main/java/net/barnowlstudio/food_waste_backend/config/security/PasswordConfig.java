@@ -1,4 +1,4 @@
-package net.barnowlstudio.food_waste_backend.config;
+package net.barnowlstudio.food_waste_backend.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
