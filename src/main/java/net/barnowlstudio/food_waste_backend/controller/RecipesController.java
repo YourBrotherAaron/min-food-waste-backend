@@ -33,6 +33,7 @@ public class RecipesController {
         return ResponseEntity.ok(response);
     }
 
+    // TODO:
     @GetMapping("/bulk")
     public ResponseEntity<List<DetailedRecipeResponse>> getRecipesBulk(@RequestParam List<Long> ids) {
         List<DetailedRecipeResponse> response = spoonacularService.getBulkRecipesByIds(ids);

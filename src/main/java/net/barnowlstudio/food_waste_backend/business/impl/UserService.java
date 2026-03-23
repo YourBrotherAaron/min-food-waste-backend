@@ -9,6 +9,7 @@ import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.IUserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
