@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import net.barnowlstudio.food_waste_backend.config.security.PasswordConfig;
 
 @Getter
 @AllArgsConstructor

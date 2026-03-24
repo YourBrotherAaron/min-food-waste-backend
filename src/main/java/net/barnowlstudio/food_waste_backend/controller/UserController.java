@@ -3,6 +3,7 @@ package net.barnowlstudio.food_waste_backend.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
+import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
@@ -20,13 +21,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<CreateUserResponse> createUser(@Valid @RequestBody CreateUserRequest request){
-        UserEntity user = UserEntity.builder()
-                .name(request.getName())
+        User userToCreate = User.builder()
                 .email(request.getEmail())
+                .name(request.getName())
                 .password(request.getPassword())
                 .build();
 
-        CreateUserResponse response = userService.createUser(user);
+        CreateUserResponse response = userService.createUser(userToCreate);
         return ResponseEntity.ok(response);
     }
 

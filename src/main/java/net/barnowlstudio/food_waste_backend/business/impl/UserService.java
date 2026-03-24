@@ -3,28 +3,30 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
+import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.Request.UpdateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
-import net.barnowlstudio.food_waste_backend.persistence.IUserRepository;
+import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
+
+import java.util.Optional;
 
 @Service
 public class UserService implements IUserService {
-    private final IUserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
 
-    public UserService(IUserRepository userRepository, PasswordEncoder passwordEncoder){
+    public UserService(UserRepository userRepository){
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public GetUserByIdResponse getUserById(Long id) {
+        //TODO: change this asap
         UserEntity user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
@@ -36,14 +38,12 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public CreateUserResponse createUser(UserEntity userEntity) {
+    public CreateUserResponse createUser(User user) {
 
-        if (userRepository.findByEmail(userEntity.getEmail()).isPresent()){
-            throw new DuplicateEmailException(userEntity.getEmail());
+        if (userRepository.findByEmail(user.getEmail()).isPresent()){
+            throw new DuplicateEmailException(user.getEmail());
         }
-
-        userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
-        UserEntity saved = userRepository.save(userEntity);
+        User saved = userRepository.save(user);
 
         return CreateUserResponse.builder()
                 .id(saved.getId())
