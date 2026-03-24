@@ -8,8 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface IUserRepository extends JpaRepository<UserEntity, Long> {
-//    UserEntity save(UserEntity user);
-//    Optional<UserEntity> findById(Long id);
+
     Optional<UserEntity> findByEmail(String email);
-//    void updateUser(UserEntity user);
 }
