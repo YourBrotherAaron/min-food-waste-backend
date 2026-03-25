@@ -23,10 +23,11 @@ build-job:
 unit-test-job:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew test jacocoTestReport
   artifacts:
     when: always
     paths:
+      - build/reports/jacoco/test/jacocoTestReport.xml
       - build/test-results/test/
       - build/reports/tests/test/
 

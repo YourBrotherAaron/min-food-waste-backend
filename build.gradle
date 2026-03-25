@@ -21,6 +21,9 @@ sonar {
 		property "sonar.projectKey", "minimize-food-waste"
 		property "sonar.projectName", "minimize-food-waste"
 		property "sonar.qualitygate.wait", true
+		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
+		property "sonar.exclusions", "**/config/**, **/dto/**, **/*Application.java"
+		property "sonar.coverage.exclusions", "**/config/**, **/dto/**, **/*Application.java"
 	}
 }
 
