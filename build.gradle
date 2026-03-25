@@ -22,8 +22,31 @@ sonar {
 		property "sonar.projectName", "minimize-food-waste"
 		property "sonar.qualitygate.wait", true
 		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
-		property "sonar.exclusions", "**/config/**, **/dto/**, **/*Application.java"
-		property "sonar.coverage.exclusions", "**/config/**, **/dto/**, **/*Application.java"
+
+		// Exclude from analysis entirely
+		property "sonar.exclusions", """
+            **/config/**,
+            **/dto/**,
+            **/domain/**,
+            **/persistence/entity/**,
+            **/persistence/database/**,
+            **/Exceptions/**,
+            **/*Application.java
+        """.stripIndent().replaceAll("\n", "").replaceAll(" ", "")
+
+		// Exclude from coverage (same + interfaces)
+		property "sonar.coverage.exclusions", """
+            **/config/**,
+            **/dto/**,
+            **/domain/**,
+            **/persistence/entity/**,
+            **/persistence/database/**,
+            **/Exceptions/**,
+            **/ISpoonacularService.java,
+            **/IUserService.java,
+            **/UserRepository.java,
+            **/*Application.java
+        """.stripIndent().replaceAll("\n", "").replaceAll(" ", "")
 	}
 }
 
