@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.persistence.impl;
 
+import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
@@ -36,6 +37,22 @@ public class UserRepositoryImpl implements UserRepository {
                 .name(savedUser.getName())
                 .password(savedUser.getPassword())
                 .build();
+    }
+
+    @Override
+    public User update(User user) {
+        UserEntity existing = userDBRepository.findById(user.getId())
+                .orElseThrow(() -> new UserNotFoundException(user.getId()));
+
+        existing.setEmail(user.getEmail());
+        existing.setName(user.getName());
+
+        if (user.getPassword() != null) {
+            existing.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+
+        UserEntity updated = userDBRepository.save(existing);
+        return mapToDomain(updated);
     }
 
     @Override

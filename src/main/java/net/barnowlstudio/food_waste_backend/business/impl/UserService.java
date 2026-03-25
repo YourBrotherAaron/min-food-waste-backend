@@ -1,39 +1,37 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
+import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.IUserService;
+import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
+import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
-import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
-import net.barnowlstudio.food_waste_backend.dto.Request.UpdateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
-import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpServerErrorException;
-
-import java.util.Optional;
 
 @Service
 public class UserService implements IUserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository){
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public GetUserByIdResponse getUserById(Long id) {
-        // TODO: change this asap
-        User user = userRepository.findById(id)
+        User existing = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
         return GetUserByIdResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .name(user.getName())
+                .id(existing.getId())
+                .email(existing.getEmail())
+                .name(existing.getName())
                 .build();
     }
 
@@ -53,13 +51,43 @@ public class UserService implements IUserService {
 
     // UpdateUserRequest should be changed with something else
     @Override
-    public void updateUser(Long userId, UpdateUserRequest request) {
+    public void updateUser(UpdateUser request) {
+        User existing = userRepository.findById(request.getId())
+                .orElseThrow(() -> new UserNotFoundException(request.getId()));
 
+        if (!existing.getEmail().equals(request.getEmail())){
+            if(userRepository.findByEmail(request.getEmail()).isPresent()) {
+                throw new DuplicateEmailException(request.getEmail());
+            }
+        }
+
+        User updated = User.builder()
+                .id(existing.getId())
+                .email(request.getEmail())
+                .name(request.getName())
+                .password(existing.getPassword())
+                .build();
+
+        userRepository.update(updated);
     }
 
     // ChangePasswordRequest should be changed to something else
     @Override
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public void changePassword(ChangePassword request) {
+        User existing = userRepository.findById(request.getId())
+                .orElseThrow(() -> new UserNotFoundException(request.getId()));
 
+        if (!passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())){
+            throw new IncorrectPasswordException();
+        }
+
+        User updated = User.builder()
+                .id(existing.getId())
+                .email(existing.getEmail())
+                .name(existing.getName())
+                .password(request.getNewPassword())
+                .build();
+
+        userRepository.update(updated);
     }
 }
