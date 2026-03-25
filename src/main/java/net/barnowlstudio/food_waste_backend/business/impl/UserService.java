@@ -26,8 +26,8 @@ public class UserService implements IUserService {
 
     @Override
     public GetUserByIdResponse getUserById(Long id) {
-        //TODO: change this asap
-        UserEntity user = userRepository.findById(id)
+        // TODO: change this asap
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
         return GetUserByIdResponse.builder()

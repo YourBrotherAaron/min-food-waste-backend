@@ -40,12 +40,22 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findById(Long id) {
-
-        return Optional.empty();
+        Optional<UserEntity> foundUser = userDBRepository.findById(id);
+        return foundUser.map(this::mapToDomain);
     }
 
     @Override
-    public Optional<UserEntity> findByEmail(String email) {
-        return Optional.empty();
+    public Optional<User> findByEmail(String email) {
+        Optional<UserEntity> foundUser = userDBRepository.findByEmail(email);
+        return foundUser.map(this::mapToDomain);
+    }
+
+    private User mapToDomain(UserEntity userEntity) {
+        return User.builder()
+                .id(userEntity.getId())
+                .email(userEntity.getEmail())
+                .name(userEntity.getName())
+                .password(userEntity.getPassword())
+                .build();
     }
 }
