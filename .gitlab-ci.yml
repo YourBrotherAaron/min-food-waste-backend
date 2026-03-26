@@ -31,15 +31,32 @@ unit-test-job:
       - build/test-results/test/
       - build/reports/tests/test/
 
-sonar:
+sonar-pc:
   stage: sonar
+  tags:
+    - pc
   cache:
     policy: pull-push
     key: "sonar-cache-$CI_COMMIT_REF_SLUG"
     paths:
       - "${SONAR_USER_HOME}/cache"
   script:
-    - ./gradlew sonar
+    - ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_PC
+  allow_failure: true
+  rules:
+    - when: always
+
+sonar-laptop:
+  stage: sonar
+  tags:
+    - laptop
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+  script:
+    - ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_LAPTOP
   allow_failure: true
   rules:
     - when: always
