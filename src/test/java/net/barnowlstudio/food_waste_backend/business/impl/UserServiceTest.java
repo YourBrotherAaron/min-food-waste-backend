@@ -94,7 +94,7 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_ShouldThrowDuplicateEmailException() {
+    void createUser_ShouldThrowDuplicateEmailException_WhenEmailIsTaken() {
         // Arrange
         User existingUser = users.get(1L);
 
@@ -117,27 +117,25 @@ class UserServiceTest {
     // --- GET USER BY ID ---
 
     @Test
-    void getUserById_ShouldReturnGetUserByIdResponse() {
+    void getUserById_ShouldReturnGetUserByIdResponse_WithAllFields() {
         // Arrange
-        User user = users.get(1L);
-
-        when(userRepository.findById(1L))
-                .thenReturn(Optional.of(user));
+        User existing = users.get(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
 
         // Act
         GetUserByIdResponse response = userService.getUserById(1L);
 
         // Assert
         assertNotNull(response);
-        assertEquals(user.getId(), response.getId());
-        assertEquals(user.getEmail(), response.getEmail());
-        assertEquals(user.getName(), response.getName());
+        assertEquals(existing.getId(), response.getId());
+        assertEquals(existing.getEmail(), response.getEmail());
+        assertEquals(existing.getName(), response.getName());
 
         verify(userRepository).findById(1L);
     }
 
     @Test
-    void getUserById_ShouldThrowUserNotFoundException() {
+    void getUserById_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
         when(userRepository.findById(999L))
                 .thenReturn(Optional.empty());
