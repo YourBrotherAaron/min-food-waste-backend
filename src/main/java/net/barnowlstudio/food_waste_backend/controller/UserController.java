@@ -22,19 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final IUserService userService;
 
-    @PostMapping("/register")
-    public ResponseEntity<CreateUserResponse> createUser(@Valid @RequestBody CreateUserRequest request){
-        User userToCreate = User.builder()
-                .email(request.getEmail())
-                .name(request.getName())
-                .password(request.getPassword())
-                .build();
-
-        CreateUserResponse response = userService.createUser(userToCreate);
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/{id}")
+    @GetMapping("/me/{id}")
     public ResponseEntity<GetUserByIdResponse> getUserById(@PathVariable Long id){
         GetUserByIdResponse response = userService.getUserById(id);
         return ResponseEntity.ok(response);
