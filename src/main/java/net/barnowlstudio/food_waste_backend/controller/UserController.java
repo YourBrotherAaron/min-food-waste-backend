@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final IUserService userService;
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<CreateUserResponse> createUser(@Valid @RequestBody CreateUserRequest request){
         User userToCreate = User.builder()
                 .email(request.getEmail())
@@ -40,7 +40,7 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/update/{id}")
     public ResponseEntity<Void> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         UpdateUser update = UpdateUser.builder()
                 .id(id)
@@ -52,7 +52,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{id}/password")
+    @PutMapping("/update-password/{id}")
     public ResponseEntity<Void> changePassword(@PathVariable Long id, @Valid @RequestBody ChangePasswordRequest request) {
         ChangePassword update = ChangePassword.builder()
                 .id(id)
