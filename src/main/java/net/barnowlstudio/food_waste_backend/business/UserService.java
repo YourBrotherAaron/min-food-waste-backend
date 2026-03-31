@@ -6,7 +6,7 @@ import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 
-public interface IUserService {
+public interface UserService {
     GetUserByIdResponse getUserById(Long id);
 
     CreateUserResponse createUser(User createUserRequest);

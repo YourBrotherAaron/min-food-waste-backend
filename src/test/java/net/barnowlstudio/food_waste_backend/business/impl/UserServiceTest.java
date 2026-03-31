@@ -9,7 +9,6 @@ import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
-import net.bytebuddy.pool.TypePool;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +34,7 @@ class UserServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
-    private UserService userService;
+    private UserServiceImpl userService;
 
     private HashMap<Long, User> users;
 

@@ -1,7 +1,7 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import jakarta.annotation.PostConstruct;
-import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
+import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Profile("fake")
-public class FakeSpoonAcularService implements ISpoonacularService {
+public class FakeSpoonAcularService implements SpoonacularService {
 
     @Value("${spoonacular.recipes.pageSize:10}")
     private int PAGE_SIZE;

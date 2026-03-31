@@ -3,7 +3,6 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
-import net.barnowlstudio.food_waste_backend.config.security.JwtService;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;

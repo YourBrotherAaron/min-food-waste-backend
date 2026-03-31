@@ -2,7 +2,7 @@ package net.barnowlstudio.food_waste_backend.controller;
 
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
+import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequestMapping("/api/recipes")
 @RequiredArgsConstructor
 public class RecipesController {
-    private final ISpoonacularService spoonacularService;
+    private final SpoonacularService spoonacularService;
 
     @GetMapping("/load-recipes")
     public ResponseEntity<PagedRecipesResponse> getRecipes(

@@ -6,7 +6,7 @@ import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 
 import java.util.List;
 
-public interface ISpoonacularService {
+public interface SpoonacularService {
     PagedRecipesResponse getRecipes(int offset);
 
     RecipeResponse getRecipeById(long recipeId);

@@ -2,14 +2,11 @@ package net.barnowlstudio.food_waste_backend.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import net.barnowlstudio.food_waste_backend.business.IUserService;
+import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
-import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
-import net.barnowlstudio.food_waste_backend.dto.Request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.Request.UpdateUserRequest;
-import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -20,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
-    private final IUserService userService;
+    private final UserService userService;
 
     @GetMapping("/me/{id}")
     public ResponseEntity<GetUserByIdResponse> getUserById(@PathVariable Long id){

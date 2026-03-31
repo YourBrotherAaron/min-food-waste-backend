@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.business.converters.DetailedRecipeConverter;
 import net.barnowlstudio.food_waste_backend.business.converters.RecipeConverter;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
@@ -8,7 +9,6 @@ import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeRespon
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
-import net.barnowlstudio.food_waste_backend.business.ISpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 @Profile("real")
-public class SpoonacularService implements ISpoonacularService {
+public class SpoonacularServiceImpl implements SpoonacularService {
     private final RestTemplate restTemplate;
 
     @Value("${spoonacular.api.key}")
@@ -32,7 +32,7 @@ public class SpoonacularService implements ISpoonacularService {
     @Value("${spoonacular.recipes.pageSize:30}")
     private int pageSize;
 
-    public SpoonacularService(RestTemplate restTemplate) {
+    public SpoonacularServiceImpl(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
