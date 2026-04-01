@@ -49,8 +49,9 @@ public class AuthServiceImpl implements AuthService {
                 )
         );
 
+        // Sanity check: should never happen unless UserDetailsService is misconfigured
         if (!(authentication.getPrincipal() instanceof UserPrincipal userDetails)) {
-            throw new RuntimeException("Unexpected principal type");
+            throw new IllegalStateException ("Expected UserPrincipal but got " + authentication.getPrincipal());
         }
 
         User user = userDetails.getUser();

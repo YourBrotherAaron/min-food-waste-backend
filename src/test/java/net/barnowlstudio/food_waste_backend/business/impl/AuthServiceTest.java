@@ -58,7 +58,7 @@ class AuthServiceTest {
         ));
     }
 
-//    --- LOGIN ---
+//    --- REGISTER ---
 
     @Test
     void register_ShouldReturnAuthResponse_WithAllFields() {
@@ -164,6 +164,26 @@ class AuthServiceTest {
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(userRepository, never()).findByEmail(any());
+        verify(jwtService, never()).generateToken(any());
+    }
+
+    @Test
+    void login_ShouldThrowIllegalStateException_WhenPrincipalIsUnexpectedType() {
+        // Arrange
+        User request = User.builder()
+                .email("user@email.com")
+                .password("password")
+                .build();
+
+        Authentication authentication = mock(Authentication.class);
+        doReturn("not-a-user-principal").when(authentication).getPrincipal();
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(authentication);
+
+        // Act + Assert
+        assertThrows(IllegalStateException.class, () -> authService.login(request));
+
+        verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(jwtService, never()).generateToken(any());
     }
 }
