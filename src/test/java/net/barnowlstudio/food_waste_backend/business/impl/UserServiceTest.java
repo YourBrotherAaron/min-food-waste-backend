@@ -6,7 +6,6 @@ import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
-import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +15,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.HashMap;
 import java.util.Map;
