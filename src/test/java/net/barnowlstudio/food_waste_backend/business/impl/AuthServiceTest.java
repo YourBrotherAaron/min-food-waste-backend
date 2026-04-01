@@ -2,6 +2,7 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.domain.User;
+import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -125,17 +125,12 @@ class AuthServiceTest {
                 .password(existing.getPassword())
                 .build();
 
-        var springUser = new org.springframework.security.core.userdetails.User(
-                existing.getEmail(),
-                existing.getPassword(),
-                List.of()
-        );
+        UserPrincipal userPrincipal = new UserPrincipal(existing); // use UserPrincipal, not Spring User
 
         Authentication authentication = mock(Authentication.class);
-        when(authentication.getPrincipal()).thenReturn(springUser);
+        doReturn(userPrincipal).when(authentication).getPrincipal();
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
         when(jwtService.generateToken(any())).thenReturn("mock-jwt-token");
 
         // Act
@@ -149,7 +144,7 @@ class AuthServiceTest {
         assertEquals("mock-jwt-token", response.getToken());
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(userRepository).findByEmail(existing.getEmail());
+        verify(userRepository, never()).findByEmail(any());
         verify(jwtService).generateToken(any());
     }
 

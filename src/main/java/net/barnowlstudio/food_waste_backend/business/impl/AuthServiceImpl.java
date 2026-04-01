@@ -27,10 +27,8 @@ public class AuthServiceImpl implements AuthService {
         User saved = userRepository.save(request);
 
         String token = jwtService.generateToken(
-                new org.springframework.security.core.userdetails.User(
-                        saved.getEmail(),
-                        saved.getPassword(),
-                        java.util.List.of()
+                new UserPrincipal(
+                        saved
                 )
         );
 
@@ -44,17 +42,18 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(User request) {
-        // Creates the auth
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword()
                 )
         );
-        UserPrincipal userDetails = (UserPrincipal) authentication.getPrincipal();
 
-        var user = userRepository.findByEmail(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+        if (!(authentication.getPrincipal() instanceof UserPrincipal userDetails)) {
+            throw new RuntimeException("Unexpected principal type");
+        }
+
+        User user = userDetails.getUser();
 
         String token = jwtService.generateToken(userDetails);
 
