@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.domain.User;
+import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -50,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
                         request.getPassword()
                 )
         );
-        var userDetails = (org.springframework.security.core.userdetails.User) authentication.getPrincipal();
+        UserPrincipal userDetails = (UserPrincipal) authentication.getPrincipal();
 
         var user = userRepository.findByEmail(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
