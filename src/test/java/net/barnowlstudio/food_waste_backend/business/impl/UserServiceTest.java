@@ -16,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -56,73 +57,16 @@ class UserServiceTest {
         ));
     }
 
-    // --- CREATE USER ---
+    // --- GET USER ---
 
     @Test
-    void createUser_ShouldReturnCreateUserResponse() {
-        // Arrange
-        User user = User.builder()
-                .email("testEmail@gmail.com")
-                .name("testUser")
-                .password("password")
-                .build();
-
-        User saved = User.builder()
-                .id(1L)
-                .email("testEmail@gmail.com")
-                .name("testUser")
-                .password("encodedPassword")
-                .build();
-
-        when(userRepository.findByEmail("testEmail@gmail.com"))
-                .thenReturn(Optional.empty());
-
-        when(userRepository.save(user))
-                .thenReturn(saved);
-
-        // Act
-        CreateUserResponse response = userService.createUser(user);
-
-        // Assert
-        assertNotNull(response);
-        assertEquals(saved.getId(), response.getId());
-        assertEquals(saved.getEmail(), response.getEmail());
-
-        verify(userRepository).findByEmail("testEmail@gmail.com");
-        verify(userRepository).save(user);
-    }
-
-    @Test
-    void createUser_ShouldThrowDuplicateEmailException_WhenEmailIsTaken() {
-        // Arrange
-        User existingUser = users.get(1L);
-
-        User newUser = User.builder()
-                .email(existingUser.getEmail())
-                .name("new user")
-                .password("newPassword123")
-                .build();
-
-        when(userRepository.findByEmail(newUser.getEmail()))
-                .thenReturn(Optional.of(existingUser));
-
-        // Act + Assert
-        assertThrows(DuplicateEmailException.class, () -> userService.createUser(newUser));
-
-        verify(userRepository).findByEmail(newUser.getEmail());
-        verify(userRepository, never()).save(any(User.class));
-    }
-
-    // --- GET USER BY ID ---
-
-    @Test
-    void getUserById_ShouldReturnGetUserByIdResponse_WithAllFields() {
+    void getUserByEmail_ShouldReturnGetUserResponse_WithAllFields() {
         // Arrange
         User existing = users.get(1L);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
         // Act
-        GetUserResponse response = userService.getUserById(1L);
+        GetUserResponse response = userService.getUserByEmail(existing.getEmail());
 
         // Assert
         assertNotNull(response);
@@ -130,19 +74,21 @@ class UserServiceTest {
         assertEquals(existing.getEmail(), response.getEmail());
         assertEquals(existing.getName(), response.getName());
 
-        verify(userRepository).findById(1L);
+        verify(userRepository).findByEmail(existing.getEmail());
     }
 
     @Test
-    void getUserById_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
+    void getUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
-        when(userRepository.findById(999L))
+        String invalidEmail = "Invalid@email.com";
+
+        when(userRepository.findByEmail(invalidEmail))
                 .thenReturn(Optional.empty());
 
         // Act + Assert
-        assertThrows(UserNotFoundException.class, () -> userService.getUserById(999L));
+        assertThrows(UserNotFoundException.class, () -> userService.getUserByEmail(invalidEmail));
 
-        verify(userRepository).findById(999L);
+        verify(userRepository).findByEmail(invalidEmail);
     }
 
     // --- UPDATE USER ---
@@ -152,19 +98,19 @@ class UserServiceTest {
         // Arrange
         User existing = users.get(1L);
         UpdateUser request = UpdateUser.builder()
-                .id(1L)
+                .currentEmail(existing.getEmail())
                 .email(existing.getEmail())
                 .name("updatedName")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
 
         // Act
         userService.updateUser(request);
 
         // Assert
         verify(userRepository).update(User.builder()
-                .id(request.getId())
+                .id(existing.getId())
                 .email(request.getEmail())
                 .name(request.getName())
                 .password(existing.getPassword())
@@ -176,13 +122,13 @@ class UserServiceTest {
         // Arrange
         User existing = users.get(1L);
         UpdateUser request = UpdateUser.builder()
-                .id(1L)
+                .currentEmail(existing.getEmail())
                 .email("newEmail")
                 .name("updatedName")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail("newEmail")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
 
         // Act
         userService.updateUser(request);
@@ -200,12 +146,12 @@ class UserServiceTest {
     void updateUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
         UpdateUser request = UpdateUser.builder()
-                .id(999L)
+                .currentEmail("Invalid@email.com")
                 .email("email@email.com")
                 .name("name")
                 .build();
 
-        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.empty());
 
         // Act + Assert
         assertThrows(UserNotFoundException.class, () -> userService.updateUser(request));
@@ -219,12 +165,12 @@ class UserServiceTest {
         User otherUser = users.get(2L);
 
         UpdateUser request = UpdateUser.builder()
-                .id(1L)
+                .currentEmail(existing.getEmail())
                 .email(otherUser.getEmail())
                 .name("name")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(otherUser));
 
         // Act + Assert
@@ -239,12 +185,12 @@ class UserServiceTest {
         // Arrange
         User existing = users.get(1L);
         ChangePassword request = ChangePassword.builder()
-                .id(1L)
+                .email(existing.getEmail())
                 .currentPassword(existing.getPassword())
                 .newPassword("newPassword")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
         when(passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())).thenReturn(true);
 
         // Act
@@ -264,12 +210,12 @@ class UserServiceTest {
         // Arrange
         User existing = users.get(1L);
         ChangePassword request = ChangePassword.builder()
-                .id(1L)
+                .email(existing.getEmail())
                 .currentPassword("wrongPassword")
                 .newPassword("newPassword")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
         when(passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())).thenReturn(false);
 
         // Act + Assert
@@ -281,12 +227,12 @@ class UserServiceTest {
     void changePassword_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
         ChangePassword request = ChangePassword.builder()
-                .id(999L)
+                .email("Invalid@email.com")
                 .currentPassword("currentPassword")
                 .newPassword("newPassword")
                 .build();
 
-        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
 
         // Arrange + Assert
         assertThrows(UserNotFoundException.class, () -> userService.changePassword(request));
