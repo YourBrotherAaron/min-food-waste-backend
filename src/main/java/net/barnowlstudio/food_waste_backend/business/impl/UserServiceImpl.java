@@ -7,7 +7,6 @@ import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
-import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,7 +41,7 @@ public class UserServiceImpl implements UserService {
         User existing = userRepository.findByEmail(request.getCurrentEmail())
                 .orElseThrow(() -> UserNotFoundException.byEmail(request.getCurrentEmail()));
 
-        // Makes sure user isnt trying to change email to an existing user's email
+        // Makes sure user isn't trying to change email to an existing user's email
         if (!existing.getEmail().equals(request.getEmail())){
             if(userRepository.findByEmail(request.getEmail()).isPresent()) {
                 throw new DuplicateEmailException(request.getEmail());
@@ -59,7 +58,6 @@ public class UserServiceImpl implements UserService {
         userRepository.update(updated);
     }
 
-    // ChangePasswordRequest should be changed to something else
     @Override
     public void changePassword(ChangePassword request) {
 
