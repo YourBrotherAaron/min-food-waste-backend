@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.domain;
 
+import lombok.*;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -10,6 +11,8 @@ import java.util.Collection;
 import java.util.Collections;
 
 @NullMarked
+@Getter
+@Builder
 public class UserPrincipal implements UserDetails {
     private final User user;
 
