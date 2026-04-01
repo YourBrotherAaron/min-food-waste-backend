@@ -5,10 +5,12 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
+import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import net.barnowlstudio.food_waste_backend.dto.Request.ChangePasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.Request.UpdateUserRequest;
-import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,16 +21,21 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
 
-    @GetMapping("/me/{id}")
-    public ResponseEntity<GetUserByIdResponse> getUserById(@PathVariable Long id){
-        GetUserByIdResponse response = userService.getUserById(id);
+    @GetMapping("/me")
+    public ResponseEntity<GetUserResponse> getUser(
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        GetUserResponse response = userService.getUserByEmail(principal.getUsername());
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<Void> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
+    @PutMapping("/me/update")
+    public ResponseEntity<Void> updateUser(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
         UpdateUser update = UpdateUser.builder()
-                .id(id)
+                .currentEmail(principal.getUsername())
                 .email(request.getEmail())
                 .name(request.getName())
                 .build();
@@ -37,10 +44,13 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/update-password/{id}")
-    public ResponseEntity<Void> changePassword(@PathVariable Long id, @Valid @RequestBody ChangePasswordRequest request) {
+    @PutMapping("/me/update-password")
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request
+    ) {
         ChangePassword update = ChangePassword.builder()
-                .id(id)
+                .email(principal.getUsername())
                 .currentPassword(request.getCurrentPassword())
                 .newPassword(request.getNewPassword())
                 .build();

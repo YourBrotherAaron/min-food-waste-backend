@@ -6,10 +6,16 @@ import lombok.Getter;
 // https://medium.com/@RoussiAbdelghani/error-handling-in-spring-web-using-rfc-9457-specification-f2cc8398e285
 @Getter
 public class UserNotFoundException extends RuntimeException {
-    private final Long userId;
 
-    public UserNotFoundException(Long userId) {
-        super("User with id " + userId + " not found");
-        this.userId = userId;
+    public UserNotFoundException(String message) {
+        super(message);
+    }
+
+    public static UserNotFoundException byEmail(String email) {
+        return new UserNotFoundException("User with email " + email + " not found");
+    }
+
+    public static UserNotFoundException byId(Long id) {
+        return new UserNotFoundException("User with id " + id + " not found");
     }
 }

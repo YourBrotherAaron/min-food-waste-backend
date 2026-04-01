@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @EqualsAndHashCode
 public class UpdateUser {
-    private Long id;
+    private String currentEmail;
     private String email;
     private String name;
 }

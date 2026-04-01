@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @EqualsAndHashCode
 public class ChangePassword {
-    private Long id;
+    private String email;
     private String currentPassword;
     private String newPassword;
 }

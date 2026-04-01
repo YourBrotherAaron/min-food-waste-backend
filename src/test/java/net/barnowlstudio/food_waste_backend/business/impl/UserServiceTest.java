@@ -7,7 +7,7 @@ import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -122,7 +122,7 @@ class UserServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
 
         // Act
-        GetUserByIdResponse response = userService.getUserById(1L);
+        GetUserResponse response = userService.getUserById(1L);
 
         // Assert
         assertNotNull(response);

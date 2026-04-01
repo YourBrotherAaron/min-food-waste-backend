@@ -4,12 +4,11 @@ import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.response.user.CreateUserResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserByIdResponse;
+import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 
 public interface UserService {
-    GetUserByIdResponse getUserById(Long id);
 
-    CreateUserResponse createUser(User createUserRequest);
+    GetUserResponse getUserByEmail(String email);
 
     void updateUser (UpdateUser request);
 

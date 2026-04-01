@@ -42,7 +42,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public User update(User user) {
         UserEntity existing = userDBRepository.findById(user.getId())
-                .orElseThrow(() -> new UserNotFoundException(user.getId()));
+                .orElseThrow(() -> UserNotFoundException.byId(user.getId()));
 
         existing.setEmail(user.getEmail());
         existing.setName(user.getName());
