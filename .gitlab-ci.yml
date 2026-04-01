@@ -35,7 +35,7 @@ sonar:
   stage: sonar
   script:
     - |
-      if echo "$CI_RUNNER_DESCRIPTION" | grep -qi "pc"; then
+      if echo "$CI_RUNNER_TAGS" | grep -qi "pc"; then
         ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_PC
       else
         ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_LAPTOP
