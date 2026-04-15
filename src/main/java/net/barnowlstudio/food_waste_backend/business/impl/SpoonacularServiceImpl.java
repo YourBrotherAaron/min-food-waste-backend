@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 import static org.springframework.http.HttpStatus.*;
 
 @Service
-@Profile("real")
 public class SpoonacularServiceImpl implements SpoonacularService {
     private final RestTemplate restTemplate;
 
