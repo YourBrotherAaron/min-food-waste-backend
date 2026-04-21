@@ -1,4 +1,4 @@
-package net.barnowlstudio.food_waste_backend.dto.Request;
+package net.barnowlstudio.food_waste_backend.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
