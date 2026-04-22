@@ -6,6 +6,6 @@ import net.barnowlstudio.food_waste_backend.dto.response.mealplans.MealPlanRespo
 import java.util.List;
 
 public interface MealPlanService {
-    List<MealPlanResponse> getUserMealPlans(String email);
-    void addMealPlanToUser(String email, MealPlan mealPlan);
+    List<MealPlan> getUserMealPlans(String email);
+    MealPlan addMealPlanToUser(String email, MealPlan mealPlan);
 }

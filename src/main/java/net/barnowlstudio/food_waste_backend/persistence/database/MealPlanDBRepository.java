@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface MealPlanDBRepository extends JpaRepository<MealPlanEntity, Long> {
-    List<MealEntity> findByUserId(Long userId);
+    List<MealPlanEntity> findByUserId(Long userId);
 }
