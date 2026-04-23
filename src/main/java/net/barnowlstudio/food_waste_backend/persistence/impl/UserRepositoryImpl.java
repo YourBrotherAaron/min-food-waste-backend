@@ -25,10 +25,9 @@ public class UserRepositoryImpl implements UserRepository {
         UserEntity userToSave = UserEntity.builder()
                 .email(user.getEmail())
                 .name(user.getName())
-                .password(user.getPassword())
+                .password(passwordEncoder.encode(user.getPassword()))
                 .build();
 
-        userToSave.setPassword(passwordEncoder.encode(user.getPassword()));
         UserEntity savedUser = userDBRepository.save(userToSave);
 
         return User.builder()

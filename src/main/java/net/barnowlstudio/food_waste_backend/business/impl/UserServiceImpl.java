@@ -49,7 +49,6 @@ public class UserServiceImpl implements UserService {
                 .id(existing.getId())
                 .email(request.getEmail())
                 .name(request.getName())
-                .password(existing.getPassword())
                 .build();
 
         userRepository.update(updated);

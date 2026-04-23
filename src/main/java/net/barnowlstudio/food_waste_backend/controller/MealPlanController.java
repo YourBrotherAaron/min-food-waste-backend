@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
@@ -35,10 +36,10 @@ public class MealPlanController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping()
+    @PostMapping()
     public ResponseEntity<MealPlanResponse> addMealPlanToUser(
             @AuthenticationPrincipal UserPrincipal principal,
-            @RequestBody CreateMealPlanRequest request
+            @Valid @RequestBody CreateMealPlanRequest request
     ) {
         MealPlan toCreate = MealPlan.builder()
             .name(request.getName())

@@ -13,6 +13,7 @@ import net.barnowlstudio.food_waste_backend.persistence.entity.MealEntity;
 import net.barnowlstudio.food_waste_backend.persistence.entity.MealPlanEntity;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,11 +26,12 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     private final UserDBRepository userRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<MealPlan> getUserMealPlans(String email) {
         UserEntity foundUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 
-        List<MealPlanEntity> retrievedMealPlans = mealPlanDBRepository.findByUserId(foundUser.getId());
+        List<MealPlanEntity> retrievedMealPlans = mealPlanDBRepository.findByUser_Id(foundUser.getId());
 
         return retrievedMealPlans.stream()
                 .map(this::mapToDomain)
@@ -37,6 +39,7 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     }
 
     @Override
+    @Transactional
     public MealPlan addMealPlanToUser(String email, MealPlan request) {
         UserEntity foundUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
