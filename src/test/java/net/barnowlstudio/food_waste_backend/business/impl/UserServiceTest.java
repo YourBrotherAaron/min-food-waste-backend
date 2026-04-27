@@ -111,7 +111,6 @@ class UserServiceTest {
                 .id(existing.getId())
                 .email(request.getEmail())
                 .name(request.getName())
-                .password(existing.getPassword())
                 .build());
     }
 
@@ -136,7 +135,6 @@ class UserServiceTest {
                 .id(existing.getId())
                 .email(request.getEmail())
                 .name(request.getName())
-                .password(existing.getPassword())
                 .build());
     }
 

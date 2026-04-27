@@ -10,7 +10,6 @@ import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeR
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
