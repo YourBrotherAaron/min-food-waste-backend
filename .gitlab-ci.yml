@@ -11,6 +11,7 @@ stages:
   - build
   - test
   - sonar
+  - deploy
 
 build-job:
   stage: build
@@ -43,3 +44,22 @@ sonar:
   allow_failure: true
   rules:
     - when: always
+
+deploy:
+  stage: deploy
+  image: docker:latest
+  before_script: []
+  script:
+    - docker build -t foodieplanner-backend .
+    - docker stop foodieplanner-backend || true
+    - docker rm foodieplanner-backend || true
+    - >
+      docker run -d
+      --name foodieplanner-backend
+      --restart unless-stopped
+      -p 8080:8080
+#      -e FLYWAY_DB_PASSWORD="$FLYWAY_DB_PASSWORD"
+#      -e FLYWAY_DB_USER="$FLYWAY_DB_USER"
+      -e JWT_SECRET="$JWT_SECRET"
+      -e SPOONACULAR_API_KEY="$SPOONACULAR_API_KEY"
+      foodieplanner-backend
