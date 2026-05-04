@@ -49,9 +49,8 @@ docker-job:
   stage: deploy
   image: docker:latest
   before_script: []
-  needs:
-    - job: build-job
-      artifacts: true
+  dependencies:
+    - build-job
   script:
     - docker build -t foodieplanner-backend .
     - docker stop foodieplanner-backend || true
