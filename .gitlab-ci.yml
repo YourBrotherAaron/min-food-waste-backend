@@ -16,10 +16,10 @@ stages:
 build-job:
   stage: build
   script:
-    - ./gradlew assemble
+    - ./gradlew clean bootJar
   artifacts:
     paths:
-      - build/
+      - build/libs/app.jar
 
 unit-test-job:
   stage: test
@@ -32,7 +32,7 @@ unit-test-job:
       - build/test-results/test/
       - build/reports/tests/test/
 
-sonar:
+sonar-job:
   stage: sonar
   script:
     - |
@@ -45,10 +45,13 @@ sonar:
   rules:
     - when: always
 
-deploy:
+docker-job:
   stage: deploy
   image: docker:latest
   before_script: []
+  needs:
+    - job: build-job
+      artifacts: true
   script:
     - docker build -t foodieplanner-backend .
     - docker stop foodieplanner-backend || true
@@ -58,8 +61,6 @@ deploy:
       --name foodieplanner-backend
       --restart unless-stopped
       -p 8080:8080
-#      -e FLYWAY_DB_PASSWORD="$FLYWAY_DB_PASSWORD"
-#      -e FLYWAY_DB_USER="$FLYWAY_DB_USER"
       -e JWT_SECRET="$JWT_SECRET"
       -e SPOONACULAR_API_KEY="$SPOONACULAR_API_KEY"
       foodieplanner-backend

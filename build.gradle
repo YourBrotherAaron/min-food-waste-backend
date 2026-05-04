@@ -21,6 +21,10 @@ repositories {
 	mavenCentral()
 }
 
+tasks.named('bootJar') {
+	archiveFileName = 'app.jar'
+}
+
 sonar {
 	properties {
 		property "sonar.projectKey", "minimize-food-waste"
