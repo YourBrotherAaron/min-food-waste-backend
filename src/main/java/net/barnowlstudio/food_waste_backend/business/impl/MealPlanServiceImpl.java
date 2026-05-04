@@ -1,9 +1,12 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import lombok.RequiredArgsConstructor;
+import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
+import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
+import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,20 +16,35 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MealPlanServiceImpl implements MealPlanService {
     private final MealPlanRepository mealPlanRepository;
+    private final UserRepository userRepository;
 
     @Override
     public List<MealPlan> getUserMealPlans(String email) {
-        return mealPlanRepository.getUserMealPlans(email);
+        if (email.isBlank()) {
+            throw new IllegalArgumentException("Email cannot be blank");
+        }
+
+        User existing = userRepository.findByEmail(email)
+                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+
+        return mealPlanRepository.getUserMealPlans(existing.getEmail());
     }
 
     @Override
     public MealPlan addMealPlanToUser(String email, MealPlan request) {
+        if (email.isBlank()) {
+            throw new IllegalArgumentException("Email cannot be blank");
+        }
+
+        User existing = userRepository.findByEmail(email)
+                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+
         MealPlan toSave = MealPlan.builder()
                 .name(request.getName())
                 .createdAt(LocalDateTime.now())
                 .meals(request.getMeals())
                 .build();
 
-        return mealPlanRepository.addMealPlanToUser(email, toSave);
+        return mealPlanRepository.addMealPlanToUser(existing.getEmail(), toSave);
     }
 }

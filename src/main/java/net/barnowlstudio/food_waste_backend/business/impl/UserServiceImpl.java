@@ -21,6 +21,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public GetUserResponse getUserByEmail(String email) {
+        if (email.isBlank()) {
+            throw new IllegalArgumentException("Email cannot be blank");
+        }
+
         User existing = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 

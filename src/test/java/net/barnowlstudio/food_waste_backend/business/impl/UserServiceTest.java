@@ -76,6 +76,28 @@ class UserServiceTest {
     }
 
     @Test
+    void getUser_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
+        // Arrange
+        String blankEmail = "";
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(blankEmail));
+
+        verify(userRepository, never()).findByEmail(anyString());
+    }
+
+    @Test
+    void getUser_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
+        // Arrange
+        String blankEmail = "   ";
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(blankEmail));
+
+        verify(userRepository, never()).findByEmail(anyString());
+    }
+
+    @Test
     void getUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
         String invalidEmail = "Invalid@email.com";
