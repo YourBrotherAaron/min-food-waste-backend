@@ -1,6 +1,5 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,14 +99,16 @@ public class JwtServiceTest {
     }
 
     @Test
-    void isTokenValid_ShouldThrowExpiredJwtException_WhenTokenIsExpired() {
+    void isTokenValid_ShouldReturnFalse_WhenTokenIsExpired() {
         // Arrange
         ReflectionTestUtils.setField(jwtService, "jwtExpiration", -1000L);
 
         String expiredToken = jwtService.generateToken(userDetails);
 
-        // Act + Assert
-        assertThrows(ExpiredJwtException.class,
-                () -> jwtService.isTokenValid(expiredToken, userDetails));
+        // Act
+        boolean result = jwtService.isTokenValid(expiredToken, userDetails);
+
+        // Assert
+        assertFalse(result);
     }
 }
