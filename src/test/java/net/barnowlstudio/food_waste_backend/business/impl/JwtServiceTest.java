@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import io.jsonwebtoken.JwtException;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +13,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
-public class JwtServiceTest {
+class JwtServiceTest {
     private JwtService jwtService;
     private UserDetails userDetails;
 
@@ -66,6 +67,17 @@ public class JwtServiceTest {
     }
 
     @Test
+    void extractUsername_ShouldThrowJwtException_WhenTokenIsExpired() {
+        // Arrange
+        ReflectionTestUtils.setField(jwtService, "jwtExpiration", -1000L);
+
+        String expiredToken = jwtService.generateToken(userDetails);
+
+        // Act + Assert
+        assertThrows(JwtException.class, () -> jwtService.extractUsername(expiredToken));
+    }
+
+    @Test
     void isTokenValid_ShouldReturnTrue_WhenTokenBelongsToUserAndIsNotExpired() {
         // Arrange
         String token = jwtService.generateToken(userDetails);
@@ -111,4 +123,61 @@ public class JwtServiceTest {
         // Assert
         assertFalse(result);
     }
+
+    @Test
+    void isTokenValid_ShouldReturnFalse_WhenTokenIsMalformed() {
+        // Arrange
+        String malformedToken = "not-a-valid-jwt";
+
+        // Act
+        boolean result = jwtService.isTokenValid(malformedToken, userDetails);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void isTokenValid_ShouldReturnFalse_WhenTokenIsNull() {
+        // Act
+        boolean result = jwtService.isTokenValid(null, userDetails);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void isTokenValid_ShouldReturnFalse_WhenTokenIsEmpty() {
+        // Act
+        boolean result = jwtService.isTokenValid("", userDetails);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    void isTokenValid_ShouldReturnFalse_WhenTokenWasSignedWithDifferentSecret() {
+        // Arrange
+        JwtService otherJwtService = new JwtService();
+
+        ReflectionTestUtils.setField(
+                otherJwtService,
+                "secret",
+                "this-is-a-different-secret-key-that-is-long-enough-123456"
+        );
+
+        ReflectionTestUtils.setField(
+                otherJwtService,
+                "jwtExpiration",
+                3600000L
+        );
+
+        String tokenSignedWithOtherSecret = otherJwtService.generateToken(userDetails);
+
+        // Act
+        boolean result = jwtService.isTokenValid(tokenSignedWithOtherSecret, userDetails);
+
+        // Assert
+        assertFalse(result);
+    }
+
 }

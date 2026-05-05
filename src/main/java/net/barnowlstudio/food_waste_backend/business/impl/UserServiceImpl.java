@@ -43,10 +43,9 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> UserNotFoundException.byEmail(request.getCurrentEmail()));
 
         // Makes sure user isn't trying to change email to an existing user's email
-        if (!existing.getEmail().equals(request.getEmail())){
-            if(userRepository.findByEmail(request.getEmail()).isPresent()) {
-                throw new DuplicateEmailException(request.getEmail());
-            }
+        if (!existing.getEmail().equals(request.getEmail())
+                && userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new DuplicateEmailException(request.getEmail());
         }
 
         User updated = User.builder()

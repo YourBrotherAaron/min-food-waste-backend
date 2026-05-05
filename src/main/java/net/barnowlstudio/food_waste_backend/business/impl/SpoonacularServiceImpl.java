@@ -34,7 +34,6 @@ public class SpoonacularServiceImpl implements SpoonacularService {
         this.restTemplate = restTemplate;
     }
 
-    // TODO : Random can create duplicates, find a batter way to minimise duplicates
     @Override
     public PagedRecipesResponse getRecipes(int offset){
         String url = String.format(
@@ -47,7 +46,6 @@ public class SpoonacularServiceImpl implements SpoonacularService {
         SpoonacularComplexSearchResponse spoonacularResponse =
                 restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
 
-        // TODO: Custom responde for unable to access SpoonAcular
         if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }

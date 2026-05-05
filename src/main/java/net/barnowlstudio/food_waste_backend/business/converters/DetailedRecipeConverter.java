@@ -11,6 +11,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class DetailedRecipeConverter {
+    private DetailedRecipeConverter() {}
+
     public static DetailedRecipeResponse toResponse (SpoonacularDetailedRecipeResponse spoonacularRecipe){
         return DetailedRecipeResponse.builder()
                 .id(spoonacularRecipe.getId())

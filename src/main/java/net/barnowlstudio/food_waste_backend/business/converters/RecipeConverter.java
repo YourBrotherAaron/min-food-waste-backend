@@ -5,6 +5,8 @@ import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeRespon
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 
 public class RecipeConverter {
+    private RecipeConverter() {}
+
     public static Recipe toDomain(SpoonacularRecipeResponse spoonacularRecipe){
         return Recipe.builder()
                 .id(spoonacularRecipe.getId())
