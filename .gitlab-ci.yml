@@ -23,21 +23,21 @@ build-job:
 
 unit-test-job:
   stage: test
+  dependencies: []
   script:
     - ./gradlew test jacocoTestReport
   artifacts:
     when: always
     paths:
-      - build/classes/java/main/
-      - build/classes/java/test/
-      - build/resources/main/
-      - build/resources/test/
+      - build/classes/
       - build/reports/jacoco/test/jacocoTestReport.xml
-      - build/test-results/test/
-      - build/reports/tests/test/
+    reports:
+      junit: build/test-results/test/*.xml
 
 sonar-job:
   stage: sonar
+  dependencies:
+    - unit-test-job
   script:
     - |
       if echo "$CI_RUNNER_TAGS" | grep -qi "pc"; then
