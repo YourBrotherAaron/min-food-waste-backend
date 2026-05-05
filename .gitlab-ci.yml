@@ -19,7 +19,7 @@ build-job:
     - ./gradlew clean bootJar
   artifacts:
     paths:
-      - build/libs/app.jar
+      - build/
 
 unit-test-job:
   stage: test
