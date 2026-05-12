@@ -14,6 +14,5 @@ public class MealPlan {
     private Long id;
     private String name;
     private LocalDateTime createdAt;
-    private User user;
-    private List<Meal> meals;
+    private List<DetailedRecipe> meals;
 }

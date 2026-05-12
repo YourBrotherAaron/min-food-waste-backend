@@ -36,9 +36,13 @@ public class MealPlanEntity {
 
     @ManyToMany
     @JoinTable(
-            name = "mealplan_meals",
+            name = "mealplan_detailed_recipes",
             joinColumns = @JoinColumn(name = "meal_plan_id"),
-            inverseJoinColumns = @JoinColumn(name = "meal_id")
+            inverseJoinColumns = @JoinColumn(name = "detailed_recipe_id"),
+            uniqueConstraints = @UniqueConstraint(
+                    columnNames = {"meal_plan_id", "detailed_recipe_id"}
+            )
     )
-    private List<MealEntity> meals = new ArrayList<>();
+    @Builder.Default
+    private List<DetailedRecipeEntity> recipes = new ArrayList<>();
 }

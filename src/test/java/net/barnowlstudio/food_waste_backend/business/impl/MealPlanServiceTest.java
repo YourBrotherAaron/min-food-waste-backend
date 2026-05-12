@@ -124,7 +124,6 @@ class MealPlanServiceTest {
                 .name("Week 55")
                 .createdAt(LocalDateTime.now())
                 .meals(List.of())
-                .user(user)
                 .build();
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
