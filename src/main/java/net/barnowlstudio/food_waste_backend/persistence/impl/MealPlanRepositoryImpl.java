@@ -111,7 +111,7 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     }
 
     private DetailedRecipeEntity findOrCreateDetailedRecipeEntity(DetailedRecipe recipe) {
-        return recipeDBRepository.findByExternalId(recipe.getExternalId())
+        return recipeDBRepository.findByExternalRecipeId(recipe.getExternalId())
                 .orElseGet(() -> recipeDBRepository.save(
                         mapDetailedRecipeToEntity(recipe)
                 ));
