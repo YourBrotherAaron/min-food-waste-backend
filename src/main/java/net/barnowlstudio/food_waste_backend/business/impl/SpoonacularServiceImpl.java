@@ -7,7 +7,6 @@ import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearc
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularDetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.stereotype.Service;
@@ -35,12 +34,11 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     }
 
     @Override
-    public PagedRecipesResponse getRecipes(int offset){
+    public List<RecipeResponse> getRecipes(){
         String url = String.format(
-                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&offset=%d&sort=random&addRecipeInformation=true&type=main course",
+                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&sort=random&addRecipeInformation=true&type=main course",
                 apiKey,
-                pageSize,
-                offset
+                pageSize
         );
 
         SpoonacularComplexSearchResponse spoonacularResponse =
@@ -50,24 +48,12 @@ public class SpoonacularServiceImpl implements SpoonacularService {
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
 
-        List<RecipeResponse> recipes = spoonacularResponse.getResults()
+
+        return spoonacularResponse.getResults()
                 .stream()
                 .map(RecipeConverter::toDomain)
                 .map(RecipeConverter::toResponse)
                 .toList();
-
-        int totalResults = spoonacularResponse.getTotalResults();
-        int nextOffset = offset + pageSize;
-        boolean hasMore = nextOffset < totalResults;
-
-        return PagedRecipesResponse.builder()
-                .recipes(recipes)
-                .offset(offset)
-                .pageSize(pageSize)
-                .totalResults(totalResults)
-                .nextOffset(nextOffset)
-                .hasMore(hasMore)
-                .build();
     }
 
     @Override
@@ -113,6 +99,29 @@ public class SpoonacularServiceImpl implements SpoonacularService {
 
         return Arrays.stream(response)
                 .map(DetailedRecipeConverter::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<RecipeResponse> getRecipesByName(String name) {
+        String url = String.format(
+                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&query=%s&number=%d&addRecipeInformation=true&sort=random",
+                apiKey,
+                name,
+                pageSize
+        );
+
+        SpoonacularComplexSearchResponse spoonacularResponse =
+                restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
+
+        if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
+            throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
+        }
+
+        return spoonacularResponse.getResults()
+                .stream()
+                .map(RecipeConverter::toDomain)
+                .map(RecipeConverter::toResponse)
                 .toList();
     }
 }

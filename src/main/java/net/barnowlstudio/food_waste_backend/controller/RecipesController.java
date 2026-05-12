@@ -1,10 +1,8 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.PagedRecipesResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -20,10 +18,8 @@ public class RecipesController {
     private final SpoonacularService spoonacularService;
 
     @GetMapping("/load-recipes")
-    public ResponseEntity<PagedRecipesResponse> getRecipes(
-            @RequestParam(defaultValue = "0") @Min(0) int offset
-    ) {
-        PagedRecipesResponse response = spoonacularService.getRecipes(offset);
+    public ResponseEntity<List<RecipeResponse>> getRecipes() {
+        List<RecipeResponse> response = spoonacularService.getRecipes();
         return ResponseEntity.ok(response);
     }
 
@@ -36,6 +32,14 @@ public class RecipesController {
     @GetMapping("/bulk")
     public ResponseEntity<List<DetailedRecipeResponse>> getRecipesBulk(@RequestParam List<Long> ids) {
         List<DetailedRecipeResponse> response = spoonacularService.getBulkRecipesByIds(ids);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<RecipeResponse>>  getRecipesByName(
+        @RequestParam String value
+    ) {
+        List<RecipeResponse> response = spoonacularService.getRecipesByName(value);
         return ResponseEntity.ok(response);
     }
 }
