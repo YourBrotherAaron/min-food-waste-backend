@@ -1,12 +1,11 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
-import net.barnowlstudio.food_waste_backend.business.converters.DetailedRecipeConverter;
 import net.barnowlstudio.food_waste_backend.business.converters.RecipeConverter;
-import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
-import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularDetailedRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
+import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
+import net.barnowlstudio.food_waste_backend.domain.Ingredient;
+import net.barnowlstudio.food_waste_backend.domain.Instruction;
+import net.barnowlstudio.food_waste_backend.dto.external.*;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.stereotype.Service;
@@ -75,7 +74,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     }
 
     @Override
-    public List<DetailedRecipeResponse> getBulkRecipesByIds(List<Long> recipeIds) {
+    public List<DetailedRecipe> getBulkRecipesByIds(List<Long> recipeIds) {
         if (recipeIds == null || recipeIds.isEmpty()) {
             throw new ResponseStatusException(BAD_REQUEST, "At least one recipe id is required");
         }
@@ -98,7 +97,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
         }
 
         return Arrays.stream(response)
-                .map(DetailedRecipeConverter::toResponse)
+                .map(this::toDomain)
                 .toList();
     }
 
@@ -122,6 +121,52 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .stream()
                 .map(RecipeConverter::toDomain)
                 .map(RecipeConverter::toResponse)
+                .toList();
+    }
+
+    private DetailedRecipe toDomain(SpoonacularDetailedRecipeResponse dto) {
+        return DetailedRecipe.builder()
+                .externalId(dto.getId())
+                .imageUrl(dto.getImage())
+                .title(dto.getTitle())
+                .readyInMinutes(dto.getReadyInMinutes())
+                .servings(dto.getServings())
+                .summary(dto.getSummary())
+                .instructions(mapInstructionsToDomain(dto.getAnalyzedInstructions()))
+                .ingredients(mapIngredientsToDomain(dto.getExtendedIngredients()))
+                .build();
+    }
+
+    private List<Instruction> mapInstructionsToDomain(
+            List<SpoonacularAnalyzedInstructionDto> analyzedInstructions
+    ) {
+        if (analyzedInstructions == null || analyzedInstructions.isEmpty()) {
+            return List.of();
+        }
+
+        return analyzedInstructions.stream()
+                .filter(instructionGroup -> instructionGroup.getSteps() != null)
+                .flatMap(instructionGroup -> instructionGroup.getSteps().stream())
+                .map(step -> Instruction.builder()
+                        .stepNumber(step.getNumber())
+                        .step(step.getStep())
+                        .build())
+                .toList();
+    }
+
+    private List<Ingredient> mapIngredientsToDomain(
+            List<SpoonacularExtendedIngredientDto> extendedIngredients
+    ) {
+        if (extendedIngredients == null || extendedIngredients.isEmpty()) {
+            return List.of();
+        }
+
+        return extendedIngredients.stream()
+                .map(ingredient -> Ingredient.builder()
+                        .name(ingredient.getName())
+                        .amount(ingredient.getAmount())
+                        .unit(ingredient.getUnit())
+                        .build())
                 .toList();
     }
 }

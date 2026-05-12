@@ -3,6 +3,7 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
+import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
@@ -15,6 +16,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class MealPlanServiceImpl implements MealPlanService {
+    private final SpoonacularService spoonacularService;
+
     private final MealPlanRepository mealPlanRepository;
     private final UserRepository userRepository;
 
@@ -42,7 +45,7 @@ public class MealPlanServiceImpl implements MealPlanService {
         MealPlan toSave = MealPlan.builder()
                 .name(mealPlanName)
                 .createdAt(LocalDateTime.now())
-                .meals()
+                .meals(spoonacularService.getBulkRecipesByIds(externalRecipeIds))
                 .build();
 
         return mealPlanRepository.addMealPlanToUser(existing.getEmail(), toSave);

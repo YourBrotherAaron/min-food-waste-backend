@@ -2,8 +2,10 @@ package net.barnowlstudio.food_waste_backend.controller;
 
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
+import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
+import net.barnowlstudio.food_waste_backend.dto.DetailedRecipeDTO;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
+import net.barnowlstudio.food_waste_backend.mapper.DetailedRecipeMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RecipesController {
     private final SpoonacularService spoonacularService;
+    private final DetailedRecipeMapper detailedRecipeMapper;
 
     @GetMapping("/load-recipes")
     public ResponseEntity<List<RecipeResponse>> getRecipes() {
@@ -30,9 +33,13 @@ public class RecipesController {
     }
 
     @GetMapping("/bulk")
-    public ResponseEntity<List<DetailedRecipeResponse>> getRecipesBulk(@RequestParam List<Long> ids) {
-        List<DetailedRecipeResponse> response = spoonacularService.getBulkRecipesByIds(ids);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<List<DetailedRecipeDTO>> getRecipesBulk(@RequestParam List<Long> ids) {
+        List<DetailedRecipe> response = spoonacularService.getBulkRecipesByIds(ids);
+        return ResponseEntity.ok(response
+                .stream()
+                .map(detailedRecipeMapper::toDTO)
+                .toList()
+        );
     }
 
     @GetMapping("/search")
