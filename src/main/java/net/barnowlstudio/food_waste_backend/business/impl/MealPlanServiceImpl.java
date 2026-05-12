@@ -31,7 +31,7 @@ public class MealPlanServiceImpl implements MealPlanService {
     }
 
     @Override
-    public MealPlan addMealPlanToUser(String email, MealPlan request) {
+    public MealPlan addMealPlanToUser(String email, String mealPlanName, List<Long> externalRecipeIds) {
         if (email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");
         }
@@ -40,9 +40,9 @@ public class MealPlanServiceImpl implements MealPlanService {
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 
         MealPlan toSave = MealPlan.builder()
-                .name(request.getName())
+                .name(mealPlanName)
                 .createdAt(LocalDateTime.now())
-                .meals(request.getMeals())
+                .meals()
                 .build();
 
         return mealPlanRepository.addMealPlanToUser(existing.getEmail(), toSave);

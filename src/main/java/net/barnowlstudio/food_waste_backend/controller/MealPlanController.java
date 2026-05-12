@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.domain.*;
 import net.barnowlstudio.food_waste_backend.dto.MealPlanDTO;
+import net.barnowlstudio.food_waste_backend.dto.request.AddMealPlanToUserRequest;
 import net.barnowlstudio.food_waste_backend.mapper.MealPlanMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -40,13 +41,12 @@ public class MealPlanController {
     @PostMapping()
     public ResponseEntity<MealPlanDTO> addMealPlanToUser(
             @AuthenticationPrincipal UserPrincipal principal,
-            @Valid @RequestBody MealPlanDTO request
+            @Valid @RequestBody AddMealPlanToUserRequest request
     ) {
-        MealPlan toCreate = mealPlanMapper.toDomain(request);
-
         MealPlan saved = mealPlanService.addMealPlanToUser(
                 principal.getUsername(),
-                toCreate
+                request.getName(),
+                request.getExternalRecipeIds()
         );
 
         return ResponseEntity.ok(mealPlanMapper.toDTO(saved));
