@@ -1,9 +1,9 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularDetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.DetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +18,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.*;
 
@@ -36,6 +38,8 @@ class SpoonacularServiceTest {
         ReflectionTestUtils.setField(spoonacularService, "apiKey", "test-api-key");
         ReflectionTestUtils.setField(spoonacularService, "pageSize", 30);
     }
+
+    // --- GET RECIPES ---
 
     @Test
     void getRecipes_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {
@@ -56,12 +60,17 @@ class SpoonacularServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(1L, result.get(0).getId());
-        assertEquals("Spaghetti", result.get(0).getTitle());
+        assertEquals(1L, result.getFirst().getId());
+        assertEquals("Spaghetti", result.getFirst().getTitle());
+
+        verify(restTemplate).getForObject(
+                contains("/recipes/complexSearch?apiKey=test-api-key&number=30&sort=random"),
+                eq(SpoonacularComplexSearchResponse.class)
+        );
     }
 
     @Test
-    void getRecipes_throwsBadGateway_WhenSpoonacularResponseIsNull() {
+    void getRecipes_ShouldThrowBadGateway_WhenSpoonacularResponseIsNull() {
         // Arrange
         when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(null);
@@ -94,6 +103,8 @@ class SpoonacularServiceTest {
         // Assert
         assertEquals(BAD_GATEWAY, exception.getStatusCode());
     }
+
+    // --- GET RECIPE BY ID ---
 
     @Test
     void getRecipeById_ShouldReturnRecipe_WhenRecipeExists() {
@@ -130,30 +141,64 @@ class SpoonacularServiceTest {
         assertEquals(NOT_FOUND, exception.getStatusCode());
     }
 
+    // --- GET BULK RECIPES BY IDS ---
+
     @Test
-    void getBulkRecipesByIds_ShouldReturnRecipes_WhenRecipesExist() {
+    void getBulkRecipesByIds_ShouldReturnDetailedRecipes_WhenRecipesExist() {
         // Arrange
         SpoonacularDetailedRecipeResponse recipe = new SpoonacularDetailedRecipeResponse();
         recipe.setId(1L);
         recipe.setTitle("Pasta");
-
-        SpoonacularDetailedRecipeResponse[] response = new SpoonacularDetailedRecipeResponse[]{
-                recipe
-        };
+        recipe.setImage("https://example.com/pasta.jpg");
+        recipe.setReadyInMinutes(20L);
+        recipe.setServings(2L);
+        recipe.setSummary("Simple pasta");
 
         when(restTemplate.getForObject(
-                contains("/recipes/informationBulk"),
+                contains("/recipes/informationBulk?ids=1&apiKey=test-api-key"),
                 eq(SpoonacularDetailedRecipeResponse[].class)
-        )).thenReturn(response);
+        )).thenReturn(new SpoonacularDetailedRecipeResponse[]{recipe});
 
         // Act
-        List<DetailedRecipeResponse> result = spoonacularService.getBulkRecipesByIds(List.of(1L));
+        List<DetailedRecipe> result = spoonacularService.getBulkRecipesByIds(List.of(1L));
 
         // Assert
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(1L, result.get(0).getId());
-        assertEquals("Pasta", result.get(0).getTitle());
+
+        DetailedRecipe detailedRecipe = result.getFirst();
+        assertEquals(1L, detailedRecipe.getExternalId());
+        assertEquals("Pasta", detailedRecipe.getTitle());
+        assertEquals("https://example.com/pasta.jpg", detailedRecipe.getImageUrl());
+        assertEquals(20, detailedRecipe.getReadyInMinutes());
+        assertEquals(2, detailedRecipe.getServings());
+        assertEquals("Simple pasta", detailedRecipe.getSummary());
+        assertNotNull(detailedRecipe.getInstructions());
+        assertTrue(detailedRecipe.getInstructions().isEmpty());
+        assertNotNull(detailedRecipe.getIngredients());
+        assertTrue(detailedRecipe.getIngredients().isEmpty());
+    }
+
+    @Test
+    void getBulkRecipesByIds_ShouldReturnEmptyInstructionAndIngredientLists_WhenNestedValuesAreNull() {
+        // Arrange
+        SpoonacularDetailedRecipeResponse recipe = new SpoonacularDetailedRecipeResponse();
+        recipe.setId(1L);
+        recipe.setTitle("Pasta");
+        recipe.setAnalyzedInstructions(null);
+        recipe.setExtendedIngredients(null);
+
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
+                .thenReturn(new SpoonacularDetailedRecipeResponse[]{recipe});
+
+        // Act
+        List<DetailedRecipe> result = spoonacularService.getBulkRecipesByIds(List.of(1L));
+
+        // Assert
+        assertNotNull(result.getFirst().getInstructions());
+        assertTrue(result.getFirst().getInstructions().isEmpty());
+        assertNotNull(result.getFirst().getIngredients());
+        assertTrue(result.getFirst().getIngredients().isEmpty());
     }
 
     @Test
@@ -166,35 +211,32 @@ class SpoonacularServiceTest {
 
         // Assert
         assertEquals(BAD_REQUEST, exception.getStatusCode());
+        verifyNoInteractions(restTemplate);
     }
 
     @Test
     void getBulkRecipesByIds_ShouldThrowBadRequest_WhenRecipeIdsAreEmpty() {
-        // Arrange
-        List<Long> emptyRecipeIds = List.of();
-
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(emptyRecipeIds)
+                () -> spoonacularService.getBulkRecipesByIds(List.of())
         );
 
         // Assert
         assertEquals(BAD_REQUEST, exception.getStatusCode());
+        verifyNoInteractions(restTemplate);
     }
 
     @Test
     void getBulkRecipesByIds_ShouldThrowNotFound_WhenResponseIsNull() {
         // Arrange
-        List<Long> recipeIds = List.of(1L);
-
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenReturn(null);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
+                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
         );
 
         // Assert
@@ -204,20 +246,20 @@ class SpoonacularServiceTest {
     @Test
     void getBulkRecipesByIds_ShouldThrowNotFound_WhenResponseIsEmpty() {
         // Arrange
-        List<Long> recipeIds = List.of(1L);
-
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenReturn(new SpoonacularDetailedRecipeResponse[0]);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
+                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
         );
 
         // Assert
         assertEquals(NOT_FOUND, exception.getStatusCode());
     }
+
+    // --- GET RECIPES BY NAME ---
 
     @Test
     void getRecipesByName_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {
@@ -240,8 +282,8 @@ class SpoonacularServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(2L, result.get(0).getId());
-        assertEquals("Pasta Carbonara", result.get(0).getTitle());
+        assertEquals(2L, result.getFirst().getId());
+        assertEquals("Pasta Carbonara", result.getFirst().getTitle());
     }
 
     @Test
