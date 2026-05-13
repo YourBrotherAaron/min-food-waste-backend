@@ -38,6 +38,19 @@ public class MealPlanController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/{mealPlanId}")
+    public ResponseEntity<MealPlanDTO> getMealPlanById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long mealPlanId
+    ) {
+        MealPlan retrieved = mealPlanService.getUserMealPlanById(
+            principal.getUsername(),
+            mealPlanId
+        );
+
+        return ResponseEntity.ok(mealPlanMapper.toDTO(retrieved));
+    }
+
     @PostMapping()
     public ResponseEntity<MealPlanDTO> addMealPlanToUser(
             @AuthenticationPrincipal UserPrincipal principal,

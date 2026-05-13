@@ -9,8 +9,12 @@ import net.barnowlstudio.food_waste_backend.persistence.database.MealPlanDBRepos
 import net.barnowlstudio.food_waste_backend.persistence.database.RecipeDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.*;
+import org.springframework.data.crossstore.ChangeSetPersister;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -33,6 +37,21 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
         return retrievedMealPlans.stream()
                 .map(this::mapToDomain)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MealPlan findByIdAndUserEmail(Long mealPlanId, String userEmail) {
+        UserEntity foundUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> UserNotFoundException.byEmail(userEmail));
+
+        MealPlanEntity retrievedMealPlan = mealPlanDBRepository
+                .findByIdAndUserId(mealPlanId, foundUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Meal plan not found"
+                ));
+        return mapToDomain(retrievedMealPlan);
     }
 
     @Override

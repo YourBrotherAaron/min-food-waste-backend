@@ -23,7 +23,7 @@ public class MealPlanServiceImpl implements MealPlanService {
 
     @Override
     public List<MealPlan> getUserMealPlans(String email) {
-        if (email.isBlank()) {
+        if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");
         }
 
@@ -34,8 +34,21 @@ public class MealPlanServiceImpl implements MealPlanService {
     }
 
     @Override
+    public MealPlan getUserMealPlanById(String email, Long mealPlanId) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email cannot be blank");
+        }
+
+        if (mealPlanId == null || mealPlanId < 1) {
+            throw new IllegalArgumentException("Meal plan id must be greater than 0");
+        }
+
+        return mealPlanRepository.findByIdAndUserEmail(mealPlanId, email);
+    }
+
+    @Override
     public MealPlan addMealPlanToUser(String email, String mealPlanName, List<Long> externalRecipeIds) {
-        if (email.isBlank()) {
+        if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");
         }
 

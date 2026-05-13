@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface MealPlanService {
     List<MealPlan> getUserMealPlans(String email);
+    MealPlan getUserMealPlanById(String email, Long mealPlanId);
     MealPlan addMealPlanToUser(String email, String mealPlanName, List<Long> externalRecipeIds);
 }
