@@ -16,6 +16,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -129,6 +130,44 @@ class SpoonacularServiceTest {
         verifyNoInteractions(spoonacularRecipeMapper);
     }
 
+    @Test
+    void getRecipes_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipes()
+        );
+
+        // Assert
+        assertEquals(SERVICE_UNAVAILABLE, exception.getStatusCode());
+        assertEquals("Recipe service daily limit reached", exception.getReason());
+
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getRecipes_ShouldThrowBadGateway_WhenSpoonacularReturnsClientErrorOtherThanPaymentRequired() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenThrow(new HttpClientErrorException(BAD_REQUEST));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipes()
+        );
+
+        // Assert
+        assertEquals(BAD_GATEWAY, exception.getStatusCode());
+        assertEquals("Failed to fetch recipes from Spoonacular", exception.getReason());
+
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
     // --- GET RECIPE BY ID ---
 
     @Test
@@ -176,6 +215,44 @@ class SpoonacularServiceTest {
 
         // Assert
         assertEquals(NOT_FOUND, exception.getStatusCode());
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getRecipesByName_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipesByName("pasta")
+        );
+
+        // Assert
+        assertEquals(SERVICE_UNAVAILABLE, exception.getStatusCode());
+        assertEquals("Recipe service daily limit reached", exception.getReason());
+
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getRecipesByName_ShouldThrowBadGateway_WhenSpoonacularReturnsClientErrorOtherThanPaymentRequired() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenThrow(new HttpClientErrorException(BAD_REQUEST));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipesByName("pasta")
+        );
+
+        // Assert
+        assertEquals(BAD_GATEWAY, exception.getStatusCode());
+        assertEquals("Failed to fetch recipes from Spoonacular", exception.getReason());
+
         verifyNoInteractions(spoonacularRecipeMapper);
     }
 
