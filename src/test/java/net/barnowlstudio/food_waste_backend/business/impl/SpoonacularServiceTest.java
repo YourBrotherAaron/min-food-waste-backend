@@ -303,13 +303,15 @@ class SpoonacularServiceTest {
     @Test
     void getBulkRecipesByIds_ShouldThrowNotFound_WhenResponseIsNull() {
         // Arrange
+        List<Long> recipeIds = List.of(1L);
+
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenReturn(null);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
         );
 
         // Assert
@@ -320,13 +322,15 @@ class SpoonacularServiceTest {
     @Test
     void getBulkRecipesByIds_ShouldThrowNotFound_WhenResponseIsEmpty() {
         // Arrange
+        List<Long> recipeIds = List.of(1L);
+
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenReturn(new SpoonacularDetailedRecipeResponse[0]);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
         );
 
         // Assert

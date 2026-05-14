@@ -141,7 +141,7 @@ class MealPlanServiceTest {
     @ValueSource(longs = {0, -1})
     void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsInvalid(Long mealPlanId) {
         // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("real@email.com", 0L));
+        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("real@email.com", mealPlanId));
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
