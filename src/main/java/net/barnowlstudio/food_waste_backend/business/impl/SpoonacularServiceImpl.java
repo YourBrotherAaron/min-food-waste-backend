@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.dto.external.*;
 import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -103,21 +104,28 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .queryParam("addRecipeInformation", true);
 
         if (query == null || query.isBlank()) {
-            builder.queryParam("type", "main course");
+            builder = builder.queryParam("type", "main+course");
         } else {
-            builder.queryParam("query", query);
+            builder = builder.queryParam("query", query);
         }
 
-        SpoonacularComplexSearchResponse response =
-                restTemplate.getForObject(builder.toUriString(), SpoonacularComplexSearchResponse.class);
+        try {
+            SpoonacularComplexSearchResponse response =
+                    restTemplate.getForObject(builder.toUriString(), SpoonacularComplexSearchResponse.class);
 
-        if (response == null || response.getResults() == null) {
+            if (response == null || response.getResults() == null) {
+                throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
+            }
+
+            return response.getResults()
+                    .stream()
+                    .map(spoonacularRecipeMapper::toRecipe)
+                    .toList();
+        } catch (HttpClientErrorException err) {
+            if (err.getStatusCode().value() == 402) {
+                throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Recipe service daily limit reached");
+            }
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
-
-        return response.getResults()
-                .stream()
-                .map(spoonacularRecipeMapper::toRecipe)
-                .toList();
     }
 }

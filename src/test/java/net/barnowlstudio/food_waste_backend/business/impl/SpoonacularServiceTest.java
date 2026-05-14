@@ -86,7 +86,7 @@ class SpoonacularServiceTest {
                 () -> assertTrue(capturedUrl.contains("number=30")),
                 () -> assertTrue(capturedUrl.contains("sort=random")),
                 () -> assertTrue(capturedUrl.contains("addRecipeInformation=true")),
-                () -> assertTrue(capturedUrl.contains("type=main%20course"))
+                () -> assertTrue(capturedUrl.contains("type=main+course"))
         );
 
         verify(spoonacularRecipeMapper).toRecipe(recipe);
@@ -473,7 +473,7 @@ class SpoonacularServiceTest {
         ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
         verify(restTemplate).getForObject(urlCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
         String capturedUrl = urlCaptor.getValue();
-        assertTrue(capturedUrl.contains("type=main%20course"));
+        assertTrue(capturedUrl.contains("type=main+course"));
         assertFalse(capturedUrl.contains("query="));
     }
 }
