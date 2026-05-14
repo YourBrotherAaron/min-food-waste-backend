@@ -1,16 +1,15 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
-import net.barnowlstudio.food_waste_backend.business.converters.RecipeConverter;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
-import net.barnowlstudio.food_waste_backend.domain.Ingredient;
-import net.barnowlstudio.food_waste_backend.domain.Instruction;
 import net.barnowlstudio.food_waste_backend.dto.external.*;
+import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import org.springframework.beans.factory.annotation.Value;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Arrays;
 import java.util.List;
@@ -20,7 +19,11 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 public class SpoonacularServiceImpl implements SpoonacularService {
+
+    private static final String BASE_URL = "https://api.spoonacular.com";
+
     private final RestTemplate restTemplate;
+    private final SpoonacularRecipeMapper spoonacularRecipeMapper;
 
     @Value("${spoonacular.api.key}")
     private String apiKey;
@@ -28,49 +31,40 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     @Value("${spoonacular.recipes.pageSize:30}")
     private int pageSize;
 
-    public SpoonacularServiceImpl(RestTemplate restTemplate) {
+    public SpoonacularServiceImpl(
+            RestTemplate restTemplate,
+            SpoonacularRecipeMapper spoonacularRecipeMapper
+    ) {
         this.restTemplate = restTemplate;
+        this.spoonacularRecipeMapper = spoonacularRecipeMapper;
     }
 
     @Override
-    public List<RecipeResponse> getRecipes(){
-        String url = String.format(
-                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&number=%d&sort=random&addRecipeInformation=true&type=main course",
-                apiKey,
-                pageSize
-        );
-
-        SpoonacularComplexSearchResponse spoonacularResponse =
-                restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
-
-        if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
-            throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
-        }
-
-
-        return spoonacularResponse.getResults()
-                .stream()
-                .map(RecipeConverter::toDomain)
-                .map(RecipeConverter::toResponse)
-                .toList();
+    public List<RecipeResponse> getRecipes() {
+        return searchRecipes(null);
     }
 
     @Override
-    public RecipeResponse getRecipeById(long recipeId){
-        String url = String.format(
-                "https://api.spoonacular.com/recipes/%d/information?apiKey=%s",
-                recipeId,
-                apiKey
-        );
+    public List<RecipeResponse> getRecipesByName(String name) {
+        return searchRecipes(name);
+    }
 
-        SpoonacularRecipeResponse spoonacularResponse = restTemplate.getForObject(url, SpoonacularRecipeResponse.class);
+    @Override
+    public RecipeResponse getRecipeById(long recipeId) {
+        String url = UriComponentsBuilder
+                .fromUriString(BASE_URL + "/recipes/{id}/information")
+                .queryParam("apiKey", apiKey)
+                .buildAndExpand(recipeId)
+                .toUriString();
 
-        if (spoonacularResponse == null) {
+        SpoonacularRecipeResponse response =
+                restTemplate.getForObject(url, SpoonacularRecipeResponse.class);
+
+        if (response == null) {
             throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
         }
 
-        var domain = RecipeConverter.toDomain(spoonacularResponse);
-        return RecipeConverter.toResponse(domain);
+        return spoonacularRecipeMapper.toRecipeResponse(response);
     }
 
     @Override
@@ -79,15 +73,13 @@ public class SpoonacularServiceImpl implements SpoonacularService {
             throw new ResponseStatusException(BAD_REQUEST, "At least one recipe id is required");
         }
 
-        String idsParam = recipeIds.stream()
-                .map(String::valueOf)
-                .collect(Collectors.joining(","));
-
-        String url = String.format(
-                "https://api.spoonacular.com/recipes/informationBulk?ids=%s&apiKey=%s",
-                idsParam,
-                apiKey
-        );
+        String url = UriComponentsBuilder
+                .fromUriString(BASE_URL + "/recipes/informationBulk")
+                .queryParam("ids", recipeIds.stream()
+                        .map(String::valueOf)
+                        .collect(Collectors.joining(",")))
+                .queryParam("apiKey", apiKey)
+                .toUriString();
 
         SpoonacularDetailedRecipeResponse[] response =
                 restTemplate.getForObject(url, SpoonacularDetailedRecipeResponse[].class);
@@ -97,76 +89,34 @@ public class SpoonacularServiceImpl implements SpoonacularService {
         }
 
         return Arrays.stream(response)
-                .map(this::toDomain)
+                .map(spoonacularRecipeMapper::toDetailedRecipe)
                 .toList();
     }
 
-    @Override
-    public List<RecipeResponse> getRecipesByName(String name) {
-        String url = String.format(
-                "https://api.spoonacular.com/recipes/complexSearch?apiKey=%s&query=%s&number=%d&addRecipeInformation=true&sort=random",
-                apiKey,
-                name,
-                pageSize
-        );
+    private List<RecipeResponse> searchRecipes(String query) {
+        UriComponentsBuilder builder = UriComponentsBuilder
+                .fromUriString(BASE_URL + "/recipes/complexSearch")
+                .queryParam("apiKey", apiKey)
+                .queryParam("number", pageSize)
+                .queryParam("sort", "random")
+                .queryParam("addRecipeInformation", true);
 
-        SpoonacularComplexSearchResponse spoonacularResponse =
-                restTemplate.getForObject(url, SpoonacularComplexSearchResponse.class);
+        if (query == null || query.isBlank()) {
+            builder.queryParam("type", "main course");
+        } else {
+            builder.queryParam("query", query);
+        }
 
-        if (spoonacularResponse == null || spoonacularResponse.getResults() == null) {
+        SpoonacularComplexSearchResponse response =
+                restTemplate.getForObject(builder.toUriString(), SpoonacularComplexSearchResponse.class);
+
+        if (response == null || response.getResults() == null) {
             throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
 
-        return spoonacularResponse.getResults()
+        return response.getResults()
                 .stream()
-                .map(RecipeConverter::toDomain)
-                .map(RecipeConverter::toResponse)
-                .toList();
-    }
-
-    private DetailedRecipe toDomain(SpoonacularDetailedRecipeResponse dto) {
-        return DetailedRecipe.builder()
-                .externalId(dto.getId())
-                .imageUrl(dto.getImage())
-                .title(dto.getTitle())
-                .readyInMinutes(dto.getReadyInMinutes())
-                .servings(dto.getServings())
-                .summary(dto.getSummary())
-                .instructions(mapInstructionsToDomain(dto.getAnalyzedInstructions()))
-                .ingredients(mapIngredientsToDomain(dto.getExtendedIngredients()))
-                .build();
-    }
-
-    private List<Instruction> mapInstructionsToDomain(
-            List<SpoonacularAnalyzedInstructionDto> analyzedInstructions
-    ) {
-        if (analyzedInstructions == null || analyzedInstructions.isEmpty()) {
-            return List.of();
-        }
-
-        return analyzedInstructions.stream()
-                .filter(instructionGroup -> instructionGroup.getSteps() != null)
-                .flatMap(instructionGroup -> instructionGroup.getSteps().stream())
-                .map(step -> Instruction.builder()
-                        .stepNumber(step.getNumber())
-                        .step(step.getStep())
-                        .build())
-                .toList();
-    }
-
-    private List<Ingredient> mapIngredientsToDomain(
-            List<SpoonacularExtendedIngredientDto> extendedIngredients
-    ) {
-        if (extendedIngredients == null || extendedIngredients.isEmpty()) {
-            return List.of();
-        }
-
-        return extendedIngredients.stream()
-                .map(ingredient -> Ingredient.builder()
-                        .name(ingredient.getName())
-                        .amount(ingredient.getAmount())
-                        .unit(ingredient.getUnit())
-                        .build())
+                .map(spoonacularRecipeMapper::toRecipeResponse)
                 .toList();
     }
 }
