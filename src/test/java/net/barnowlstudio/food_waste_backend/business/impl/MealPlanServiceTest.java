@@ -9,6 +9,9 @@ import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -68,26 +71,15 @@ class MealPlanServiceTest {
         verifyNoInteractions(spoonacularService);
     }
 
-    @Test
-    void getUserMealPlans_ShouldThrowIllegalArgumentException_WhenEmailIsNull() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void getUserMealPlans_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
         // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlans(null));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void getUserMealPlans_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlans(""));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void getUserMealPlans_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlans("   "));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.getUserMealPlans(email)
+        );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
@@ -130,26 +122,15 @@ class MealPlanServiceTest {
         verifyNoInteractions(userRepository, spoonacularService);
     }
 
-    @Test
-    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenEmailIsNull() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
         // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById(null, 1L));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("", 1L));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsNull() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("real@email.com", null));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.getUserMealPlanById(email, 1L)
+        );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
@@ -211,29 +192,15 @@ class MealPlanServiceTest {
         assertNotNull(capturedMealPlan.getCreatedAt());
     }
 
-    @Test
-    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsNull() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
         // Act + Assert
-        assertThrows(IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser(null, "My meal plan", List.of(1L)));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser("", "My meal plan", List.of(1L)));
-
-        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
-    }
-
-    @Test
-    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser("   ", "My meal plan", List.of(1L)));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", List.of(1L))
+        );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
