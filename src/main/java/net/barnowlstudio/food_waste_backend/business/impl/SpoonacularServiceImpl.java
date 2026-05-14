@@ -6,7 +6,6 @@ import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.external.*;
 import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import org.springframework.beans.factory.annotation.Value;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;

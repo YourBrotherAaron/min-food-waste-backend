@@ -6,7 +6,6 @@ import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularDetailedRecipeResponse;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
