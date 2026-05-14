@@ -3,9 +3,11 @@ package net.barnowlstudio.food_waste_backend.controller;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
+import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.DetailedRecipeDTO;
 import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import net.barnowlstudio.food_waste_backend.mapper.DetailedRecipeMapper;
+import net.barnowlstudio.food_waste_backend.mapper.RecipeMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -18,18 +20,24 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RecipesController {
     private final SpoonacularService spoonacularService;
+    private final RecipeMapper recipeMapper;
     private final DetailedRecipeMapper detailedRecipeMapper;
 
     @GetMapping("/load-recipes")
     public ResponseEntity<List<RecipeResponse>> getRecipes() {
-        List<RecipeResponse> response = spoonacularService.getRecipes();
-        return ResponseEntity.ok(response);
+        List<Recipe> response = spoonacularService.getRecipes();
+        return ResponseEntity.ok(
+                response
+                        .stream()
+                        .map(recipeMapper::toResponse)
+                        .toList()
+        );
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RecipeResponse> getRecipeById(@PathVariable long id){
-        RecipeResponse response = spoonacularService.getRecipeById(id);
-        return ResponseEntity.ok(response);
+        Recipe response = spoonacularService.getRecipeById(id);
+        return ResponseEntity.ok(recipeMapper.toResponse(response));
     }
 
     @GetMapping("/bulk")
@@ -46,7 +54,12 @@ public class RecipesController {
     public ResponseEntity<List<RecipeResponse>>  getRecipesByName(
         @RequestParam String value
     ) {
-        List<RecipeResponse> response = spoonacularService.getRecipesByName(value);
-        return ResponseEntity.ok(response);
+        List<Recipe> response = spoonacularService.getRecipesByName(value);
+        return ResponseEntity.ok(
+                response
+                        .stream()
+                        .map(recipeMapper::toResponse)
+                        .toList()
+        );
     }
 }

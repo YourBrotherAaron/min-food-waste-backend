@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
+import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUserRequest;
@@ -25,8 +26,12 @@ public class UserController {
     public ResponseEntity<GetUserResponse> getUser(
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        GetUserResponse response = userService.getUserByEmail(principal.getUsername());
-        return ResponseEntity.ok(response);
+        User response = userService.getUserByEmail(principal.getUsername());
+        return ResponseEntity.ok(GetUserResponse.builder()
+                .id(response.getId())
+                .name(response.getName())
+                .email(response.getEmail())
+                .build());
     }
 
     @PutMapping("/me/update")

@@ -64,7 +64,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
         // Act
-        GetUserResponse response = userService.getUserByEmail(existing.getEmail());
+        User response = userService.getUserByEmail(existing.getEmail());
 
         // Assert
         assertNotNull(response);

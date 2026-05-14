@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
@@ -56,7 +57,7 @@ class SpoonacularServiceTest {
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(List.of(recipe));
 
-        RecipeResponse recipeResponse = RecipeResponse.builder()
+        Recipe recipeResponse = Recipe.builder()
                 .id(1L)
                 .title("Spaghetti")
                 .build();
@@ -64,11 +65,11 @@ class SpoonacularServiceTest {
         when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
 
-        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+        when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<RecipeResponse> result = spoonacularService.getRecipes();
+        List<Recipe> result = spoonacularService.getRecipes();
 
         // Assert
         assertNotNull(result);
@@ -89,7 +90,7 @@ class SpoonacularServiceTest {
                 () -> assertTrue(capturedUrl.contains("type=main%20course"))
         );
 
-        verify(spoonacularRecipeMapper).toRecipeResponse(recipe);
+        verify(spoonacularRecipeMapper).toRecipe(recipe);
     }
 
     @Test
@@ -138,7 +139,7 @@ class SpoonacularServiceTest {
         response.setId(1L);
         response.setTitle("Pasta");
 
-        RecipeResponse recipeResponse = RecipeResponse.builder()
+        Recipe recipeResponse = Recipe.builder()
                 .id(1L)
                 .title("Pasta")
                 .build();
@@ -148,18 +149,18 @@ class SpoonacularServiceTest {
                 eq(SpoonacularRecipeResponse.class)
         )).thenReturn(response);
 
-        when(spoonacularRecipeMapper.toRecipeResponse(response))
+        when(spoonacularRecipeMapper.toRecipe(response))
                 .thenReturn(recipeResponse);
 
         // Act
-        RecipeResponse result = spoonacularService.getRecipeById(1L);
+        Recipe result = spoonacularService.getRecipeById(1L);
 
         // Assert
         assertNotNull(result);
         assertEquals(1L, result.getId());
         assertEquals("Pasta", result.getTitle());
 
-        verify(spoonacularRecipeMapper).toRecipeResponse(response);
+        verify(spoonacularRecipeMapper).toRecipe(response);
     }
 
     @Test
@@ -350,7 +351,7 @@ class SpoonacularServiceTest {
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(List.of(recipe));
 
-        RecipeResponse recipeResponse = RecipeResponse.builder()
+        Recipe recipeResponse = Recipe.builder()
                 .id(2L)
                 .title("Pasta Carbonara")
                 .build();
@@ -360,11 +361,11 @@ class SpoonacularServiceTest {
                 eq(SpoonacularComplexSearchResponse.class)
         )).thenReturn(response);
 
-        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+        when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<RecipeResponse> result = spoonacularService.getRecipesByName("pasta");
+        List<Recipe> result = spoonacularService.getRecipesByName("pasta");
 
         // Assert
         assertNotNull(result);
@@ -372,7 +373,7 @@ class SpoonacularServiceTest {
         assertEquals(2L, result.getFirst().getId());
         assertEquals("Pasta Carbonara", result.getFirst().getTitle());
 
-        verify(spoonacularRecipeMapper).toRecipeResponse(recipe);
+        verify(spoonacularRecipeMapper).toRecipe(recipe);
     }
 
     @Test
@@ -385,7 +386,7 @@ class SpoonacularServiceTest {
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(List.of(recipe));
 
-        RecipeResponse recipeResponse = RecipeResponse.builder()
+        Recipe recipeResponse = Recipe.builder()
                 .id(3L)
                 .title("Chicken Pasta")
                 .build();
@@ -395,11 +396,11 @@ class SpoonacularServiceTest {
                 eq(SpoonacularComplexSearchResponse.class)
         )).thenReturn(response);
 
-        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+        when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<RecipeResponse> result = spoonacularService.getRecipesByName("chicken pasta");
+        List<Recipe> result = spoonacularService.getRecipesByName("chicken pasta");
 
         // Assert
         assertEquals(1, result.size());
@@ -455,18 +456,18 @@ class SpoonacularServiceTest {
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(List.of(recipe));
 
-        RecipeResponse recipeResponse = RecipeResponse.builder()
+        Recipe recipeResponse = Recipe.builder()
                 .id(1L)
                 .title("Spaghetti")
                 .build();
 
         when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
-        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+        when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<RecipeResponse> result = spoonacularService.getRecipesByName(name);
+        List<Recipe> result = spoonacularService.getRecipesByName(name);
 
         // Assert
         assertEquals(1, result.size());

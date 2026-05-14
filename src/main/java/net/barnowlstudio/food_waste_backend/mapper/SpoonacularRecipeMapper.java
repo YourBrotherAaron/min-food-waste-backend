@@ -3,8 +3,8 @@ package net.barnowlstudio.food_waste_backend.mapper;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.domain.Ingredient;
 import net.barnowlstudio.food_waste_backend.domain.Instruction;
+import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.external.*;
-import net.barnowlstudio.food_waste_backend.dto.response.recipes.RecipeResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -14,7 +14,7 @@ import java.util.List;
 public interface SpoonacularRecipeMapper {
 
     @Mapping(source = "image", target = "imageUrl")
-    RecipeResponse toRecipeResponse(SpoonacularRecipeResponse dto);
+    Recipe toRecipe(SpoonacularRecipeResponse dto);
 
     @Mapping(source = "id", target = "externalId")
     @Mapping(source = "image", target = "imageUrl")

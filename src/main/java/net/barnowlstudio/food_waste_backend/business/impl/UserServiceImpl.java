@@ -8,7 +8,6 @@ import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
-import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,22 +19,15 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public GetUserResponse getUserByEmail(String email) {
+    public User getUserByEmail(String email) {
         if (email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");
         }
 
-        User existing = userRepository.findByEmail(email)
+        return userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
-
-        return GetUserResponse.builder()
-                .id(existing.getId())
-                .email(existing.getEmail())
-                .name(existing.getName())
-                .build();
     }
 
-    // UpdateUserRequest should be changed with something else
     @Override
     public void updateUser(UpdateUser request) {
         // Makes sure user exists (Current email)

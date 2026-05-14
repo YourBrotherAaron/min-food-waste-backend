@@ -2,6 +2,7 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
+import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.external.*;
 import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,17 +42,17 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     }
 
     @Override
-    public List<RecipeResponse> getRecipes() {
+    public List<Recipe> getRecipes() {
         return searchRecipes(null);
     }
 
     @Override
-    public List<RecipeResponse> getRecipesByName(String name) {
+    public List<Recipe> getRecipesByName(String name) {
         return searchRecipes(name);
     }
 
     @Override
-    public RecipeResponse getRecipeById(long recipeId) {
+    public Recipe getRecipeById(long recipeId) {
         String url = UriComponentsBuilder
                 .fromUriString(BASE_URL + "/recipes/{id}/information")
                 .queryParam(API_KEY_PARAM, apiKey)
@@ -65,7 +66,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
             throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
         }
 
-        return spoonacularRecipeMapper.toRecipeResponse(response);
+        return spoonacularRecipeMapper.toRecipe(response);
     }
 
     @Override
@@ -94,7 +95,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .toList();
     }
 
-    private List<RecipeResponse> searchRecipes(String query) {
+    private List<Recipe> searchRecipes(String query) {
         UriComponentsBuilder builder = UriComponentsBuilder
                 .fromUriString(BASE_URL + "/recipes/complexSearch")
                 .queryParam(API_KEY_PARAM, apiKey)
@@ -117,7 +118,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
 
         return response.getResults()
                 .stream()
-                .map(spoonacularRecipeMapper::toRecipeResponse)
+                .map(spoonacularRecipeMapper::toRecipe)
                 .toList();
     }
 }

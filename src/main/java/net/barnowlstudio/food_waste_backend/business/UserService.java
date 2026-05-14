@@ -2,11 +2,11 @@ package net.barnowlstudio.food_waste_backend.business;
 
 import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
 import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
-import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
+import net.barnowlstudio.food_waste_backend.domain.User;
 
 public interface UserService {
 
-    GetUserResponse getUserByEmail(String email);
+    User getUserByEmail(String email);
 
     void updateUser (UpdateUser request);
 
