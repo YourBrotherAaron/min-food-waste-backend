@@ -199,10 +199,13 @@ class MealPlanServiceTest {
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
+        //Arrange
+        List<Long> mealIds = List.of(1L);
+
         // Act + Assert
         assertThrows(
                 IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", List.of(1L))
+                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", mealIds)
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
@@ -212,12 +215,13 @@ class MealPlanServiceTest {
     void addMealPlanToUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
         // Arrange
         String email = "missing@example.com";
+        List<Long> mealIds = List.of(1L);
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         // Act + Assert
         assertThrows(UserNotFoundException.class,
-                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", List.of(1L)));
+                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", mealIds));
 
         verify(userRepository).findByEmail(email);
         verifyNoInteractions(mealPlanRepository, spoonacularService);
