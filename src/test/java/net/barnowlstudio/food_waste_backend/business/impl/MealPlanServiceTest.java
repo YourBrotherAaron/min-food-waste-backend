@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -135,8 +136,10 @@ class MealPlanServiceTest {
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
 
-    @Test
-    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsLessThanOne() {
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = {0, -1})
+    void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsInvalid(Long mealPlanId) {
         // Act + Assert
         assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("real@email.com", 0L));
 
