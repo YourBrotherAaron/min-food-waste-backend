@@ -449,4 +449,74 @@ class SpoonacularServiceTest {
         assertEquals(BAD_GATEWAY, exception.getStatusCode());
         verifyNoInteractions(spoonacularRecipeMapper);
     }
+
+    @Test
+    void getRecipesByName_ShouldSearchWithoutQuery_WhenNameIsBlank() {
+        // Arrange
+        SpoonacularRecipeResponse recipe = new SpoonacularRecipeResponse();
+        recipe.setId(1L);
+        recipe.setTitle("Spaghetti");
+
+        SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
+        response.setResults(List.of(recipe));
+
+        RecipeResponse recipeResponse = RecipeResponse.builder()
+                .id(1L)
+                .title("Spaghetti")
+                .build();
+
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenReturn(response);
+
+        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+                .thenReturn(recipeResponse);
+
+        // Act
+        List<RecipeResponse> result = spoonacularService.getRecipesByName("   ");
+
+        // Assert
+        assertEquals(1, result.size());
+
+        ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(restTemplate).getForObject(urlCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
+        String capturedUrl = urlCaptor.getValue();
+
+        assertTrue(capturedUrl.contains("type=main%20course"));
+        assertFalse(capturedUrl.contains("query="));
+    }
+
+    @Test
+    void getRecipesByName_ShouldSearchWithoutQuery_WhenNameIsEmpty() {
+        // Arrange
+        SpoonacularRecipeResponse recipe = new SpoonacularRecipeResponse();
+        recipe.setId(1L);
+        recipe.setTitle("Spaghetti");
+
+        SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
+        response.setResults(List.of(recipe));
+
+        RecipeResponse recipeResponse = RecipeResponse.builder()
+                .id(1L)
+                .title("Spaghetti")
+                .build();
+
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+                .thenReturn(response);
+
+        when(spoonacularRecipeMapper.toRecipeResponse(recipe))
+                .thenReturn(recipeResponse);
+
+        // Act
+        List<RecipeResponse> result = spoonacularService.getRecipesByName("");
+
+        // Assert
+        assertEquals(1, result.size());
+
+        ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(restTemplate).getForObject(urlCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
+        String capturedUrl = urlCaptor.getValue();
+
+        assertTrue(capturedUrl.contains("type=main%20course"));
+        assertFalse(capturedUrl.contains("query="));
+    }
 }

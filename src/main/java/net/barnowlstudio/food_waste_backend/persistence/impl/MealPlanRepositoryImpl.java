@@ -9,9 +9,7 @@ import net.barnowlstudio.food_waste_backend.persistence.database.MealPlanDBRepos
 import net.barnowlstudio.food_waste_backend.persistence.database.RecipeDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.*;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;

@@ -21,6 +21,7 @@ import static org.springframework.http.HttpStatus.*;
 public class SpoonacularServiceImpl implements SpoonacularService {
 
     private static final String BASE_URL = "https://api.spoonacular.com";
+    private static final String API_KEY_PARAM = "apiKey";
 
     private final RestTemplate restTemplate;
     private final SpoonacularRecipeMapper spoonacularRecipeMapper;
@@ -53,7 +54,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     public RecipeResponse getRecipeById(long recipeId) {
         String url = UriComponentsBuilder
                 .fromUriString(BASE_URL + "/recipes/{id}/information")
-                .queryParam("apiKey", apiKey)
+                .queryParam(API_KEY_PARAM, apiKey)
                 .buildAndExpand(recipeId)
                 .toUriString();
 
@@ -78,7 +79,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .queryParam("ids", recipeIds.stream()
                         .map(String::valueOf)
                         .collect(Collectors.joining(",")))
-                .queryParam("apiKey", apiKey)
+                .queryParam(API_KEY_PARAM, apiKey)
                 .toUriString();
 
         SpoonacularDetailedRecipeResponse[] response =
@@ -96,7 +97,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
     private List<RecipeResponse> searchRecipes(String query) {
         UriComponentsBuilder builder = UriComponentsBuilder
                 .fromUriString(BASE_URL + "/recipes/complexSearch")
-                .queryParam("apiKey", apiKey)
+                .queryParam(API_KEY_PARAM, apiKey)
                 .queryParam("number", pageSize)
                 .queryParam("sort", "random")
                 .queryParam("addRecipeInformation", true);
