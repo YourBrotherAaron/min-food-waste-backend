@@ -24,6 +24,8 @@ public class MealPlanDTO {
     @Size(max = 255, message = "Meal plan name cannot exceed 255 characters")
     private String name;
 
+    private LocalDateTime lastOpened;
+
     private LocalDateTime createdAt;
 
     @Valid

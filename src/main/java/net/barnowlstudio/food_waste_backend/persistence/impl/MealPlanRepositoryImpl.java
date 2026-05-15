@@ -3,6 +3,7 @@ package net.barnowlstudio.food_waste_backend.persistence.impl;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.domain.*;
+import net.barnowlstudio.food_waste_backend.mapper.MealPlanEntityMapper;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.IngredientDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.MealPlanDBRepository;
@@ -23,6 +24,30 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     private final RecipeDBRepository recipeDBRepository;
     private final IngredientDBRepository ingredientDBRepository;
     private final UserDBRepository userRepository;
+    private final MealPlanEntityMapper mapper;
+
+    @Override
+    @Transactional
+    public MealPlan save(String email, MealPlan mealPlan) {
+        UserEntity foundUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+
+        MealPlanEntity response = mealPlanDBRepository.save(MealPlanEntity.builder()
+                .id(mealPlan.getId())
+                .name(mealPlan.getName())
+                .lastOpened(mealPlan.getLastOpened())
+                .createdAt(mealPlan.getCreatedAt())
+                .user(foundUser)
+                .recipes(
+                        mealPlan.getMeals()
+                                .stream()
+                                .map(this::findOrCreateDetailedRecipeEntity)
+                                .toList()
+                )
+                .build());
+
+        return mapper.toDomain(response);
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -30,10 +55,9 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
         UserEntity foundUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 
-        List<MealPlanEntity> retrievedMealPlans = mealPlanDBRepository.findByUser_Id(foundUser.getId());
-
-        return retrievedMealPlans.stream()
-                .map(this::mapToDomain)
+        return mealPlanDBRepository.findByUser_Id(foundUser.getId())
+                .stream()
+                .map(mapper::toDomain)
                 .toList();
     }
 
@@ -49,7 +73,8 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                         HttpStatus.NOT_FOUND,
                         "Meal plan not found"
                 ));
-        return mapToDomain(retrievedMealPlan);
+
+        return mapper.toDomain(retrievedMealPlan);
     }
 
     @Override
@@ -63,124 +88,48 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                 .map(this::findOrCreateDetailedRecipeEntity)
                 .toList();
 
-        MealPlanEntity mealPlanToSave = MealPlanEntity.builder()
+        MealPlanEntity saved = mealPlanDBRepository.save(MealPlanEntity.builder()
                 .name(request.getName())
+                .lastOpened(request.getLastOpened())
                 .createdAt(request.getCreatedAt())
                 .user(foundUser)
                 .recipes(resolvedMeals)
-                .build();
+                .build());
 
-        MealPlanEntity saved = mealPlanDBRepository.save(mealPlanToSave);
-        return mapToDomain(saved);
+        return mapper.toDomain(saved);
     }
 
-    private MealPlan mapToDomain(MealPlanEntity mealPlanEntity) {
-        return MealPlan.builder()
-                .id(mealPlanEntity.getId())
-                .name(mealPlanEntity.getName())
-                .createdAt(mealPlanEntity.getCreatedAt())
-                .meals(mealPlanEntity.getRecipes()
-                        .stream()
-                        .map(this::mapDetailedRecipesToDomain)
-                        .toList())
-                .build();
-    }
-
-    private DetailedRecipe mapDetailedRecipesToDomain(DetailedRecipeEntity entity) {
-        return DetailedRecipe.builder()
-                .id(entity.getId())
-                .externalId(entity.getExternalRecipeId())
-                .imageUrl(entity.getImageUrl())
-                .title(entity.getTitle())
-                .readyInMinutes(entity.getReadyInMinutes())
-                .servings(entity.getServings())
-                .summary(entity.getSummary())
-                .instructions(entity.getInstructions()
-                        .stream()
-                        .map(this::mapInstructionToDomain)
-                        .toList()
-                )
-                .ingredients(entity.getIngredients()
-                        .stream()
-                        .map(this::mapRecipeIngredientToDomain)
-                        .toList()
-                )
-                .build();
-    }
-
-    private Instruction mapInstructionToDomain(InstructionEntity instructionEntity) {
-        return Instruction.builder()
-                .id(instructionEntity.getId())
-                .stepNumber(instructionEntity.getStepNumber())
-                .step(instructionEntity.getStep())
-                .build();
-    }
-
-    private Ingredient mapRecipeIngredientToDomain(RecipeIngredientEntity recipeIngredientEntity) {
-        IngredientEntity ingredientEntity = recipeIngredientEntity.getIngredient();
-
-        return Ingredient.builder()
-                .id(ingredientEntity.getId())
-                .name(ingredientEntity.getName())
-                .amount(recipeIngredientEntity.getAmount())
-                .unit(recipeIngredientEntity.getUnit())
-                .build();
-    }
+    // --- findOrCreate (must stay here — hits the database) ---
 
     private DetailedRecipeEntity findOrCreateDetailedRecipeEntity(DetailedRecipe recipe) {
         return recipeDBRepository.findByExternalRecipeId(recipe.getExternalId())
-                .orElseGet(() -> recipeDBRepository.save(
-                        mapDetailedRecipeToEntity(recipe)
-                ));
+                .orElseGet(() -> recipeDBRepository.save(buildDetailedRecipeEntity(recipe)));
     }
 
-    private DetailedRecipeEntity mapDetailedRecipeToEntity(DetailedRecipe recipe) {
-        DetailedRecipeEntity recipeEntity = DetailedRecipeEntity.builder()
-                .externalRecipeId(recipe.getExternalId())
-                .imageUrl(recipe.getImageUrl())
-                .title(recipe.getTitle())
-                .readyInMinutes(recipe.getReadyInMinutes())
-                .servings(recipe.getServings())
-                .summary(recipe.getSummary())
-                .build();
+    private DetailedRecipeEntity buildDetailedRecipeEntity(DetailedRecipe recipe) {
+        DetailedRecipeEntity recipeEntity = mapper.toEntity(recipe);
 
-        List<InstructionEntity> instructionEntities = recipe.getInstructions().stream()
-                .map(instruction -> mapInstructionToEntity(instruction, recipeEntity))
+        List<InstructionEntity> instructions = recipe.getInstructions().stream()
+                .map(instruction -> {
+                    InstructionEntity entity = mapper.toEntity(instruction);
+                    entity.setRecipe(recipeEntity); // back-reference MapStruct can't set
+                    return entity;
+                })
                 .toList();
 
-        List<RecipeIngredientEntity> recipeIngredientEntities = recipe.getIngredients().stream()
-                .map(ingredient -> mapRecipeIngredientToEntity(ingredient, recipeEntity))
+        List<RecipeIngredientEntity> ingredients = recipe.getIngredients().stream()
+                .map(ingredient -> RecipeIngredientEntity.builder()
+                        .recipe(recipeEntity)
+                        .ingredient(findOrCreateIngredientEntity(ingredient))
+                        .amount(ingredient.getAmount())
+                        .unit(ingredient.getUnit())
+                        .build())
                 .toList();
 
-        recipeEntity.setInstructions(instructionEntities);
-        recipeEntity.setIngredients(recipeIngredientEntities);
+        recipeEntity.setInstructions(instructions);
+        recipeEntity.setIngredients(ingredients);
 
         return recipeEntity;
-    }
-
-    private InstructionEntity mapInstructionToEntity(
-            Instruction instruction,
-            DetailedRecipeEntity recipeEntity
-    ) {
-        return InstructionEntity.builder()
-                .recipe(recipeEntity)
-                .stepNumber(instruction.getStepNumber())
-                .step(instruction.getStep())
-                .build();
-    }
-
-    private RecipeIngredientEntity mapRecipeIngredientToEntity(
-            Ingredient ingredient,
-            DetailedRecipeEntity recipeEntity
-    ) {
-        IngredientEntity ingredientEntity = findOrCreateIngredientEntity(ingredient);
-
-        return RecipeIngredientEntity.builder()
-                .recipe(recipeEntity)
-                .ingredient(ingredientEntity)
-                .amount(ingredient.getAmount())
-                .unit(ingredient.getUnit())
-                .build();
     }
 
     private IngredientEntity findOrCreateIngredientEntity(Ingredient ingredient) {

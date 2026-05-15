@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
     @InjectMocks
     private AuthServiceImpl authService;
 
@@ -38,6 +40,9 @@ class AuthServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     private HashMap<Long, User> users;
 
     @BeforeEach
@@ -47,51 +52,52 @@ class AuthServiceTest {
                         .id(1L)
                         .email("user@email.com")
                         .name("user1")
-                        .password("password123")
+                        .password("encodedPassword123")
                         .build(),
                 2L, User.builder()
                         .id(2L)
                         .email("user2@email.com")
                         .name("user2")
-                        .password("password123")
+                        .password("encodedPassword456")
                         .build()
         ));
     }
 
-//    --- REGISTER ---
+    // --- REGISTER ---
 
     @Test
     void register_ShouldReturnAuthResponse_WithAllFields() {
         // Arrange
-        User request = User.builder()
-                .name("newUser")
-                .email("new@email.com")
-                .password("password")
-                .build();
+        String email = "new@email.com";
+        String name = "newUser";
+        String rawPassword = "plainPassword";
+        String encodedPassword = "encodedPassword";
 
         User saved = User.builder()
                 .id(3L)
-                .name(request.getName())
-                .email(request.getEmail())
-                .password("encodedPassword")
+                .email(email)
+                .name(name)
+                .password(encodedPassword)
                 .build();
 
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
-        when(userRepository.save(request)).thenReturn(saved);
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
+        when(userRepository.save(any(User.class))).thenReturn(saved);
         when(jwtService.generateToken(any())).thenReturn("mocked-jwt-token");
 
         // Act
-        AuthResponse response = authService.register(request);
+        AuthResponse response = authService.register(email, name, rawPassword);
 
         // Assert
         assertNotNull(response);
-        assertEquals(saved.getId(), response.getId());
-        assertEquals(saved.getName(), response.getName());
-        assertEquals(saved.getEmail(), response.getEmail());
+        assertEquals(3L, response.getId());
+        assertEquals(name, response.getName());
+        assertEquals(email, response.getEmail());
         assertEquals("mocked-jwt-token", response.getToken());
 
-        verify(userRepository).findByEmail(request.getEmail());
-        verify(userRepository).save(request);
+        verify(userRepository).findByEmail(email);
+        verify(passwordEncoder).encode(rawPassword);
+        verify(userRepository).save(any(User.class));
         verify(jwtService).generateToken(any());
     }
 
@@ -99,17 +105,15 @@ class AuthServiceTest {
     void register_ShouldThrowDuplicateEmailException_WhenEmailAlreadyExists() {
         // Arrange
         User existing = users.get(1L);
-        User request = User.builder()
-                .name("name")
-                .email(existing.getEmail())
-                .password("password")
-                .build();
 
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
         // Act + Assert
-        assertThrows(DuplicateEmailException.class, () -> authService.register(request));
-        verify(userRepository).findByEmail(request.getEmail());
+        assertThrows(DuplicateEmailException.class,
+                () -> authService.register(existing.getEmail(), "name", "password"));
+
+        verify(userRepository).findByEmail(existing.getEmail());
+        verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any(User.class));
         verify(jwtService, never()).generateToken(any());
     }
@@ -120,13 +124,8 @@ class AuthServiceTest {
     void login_ShouldReturnAuthResponse_WithAllFields() {
         // Arrange
         User existing = users.get(1L);
-        User request = User.builder()
-                .email(existing.getEmail())
-                .password(existing.getPassword())
-                .build();
 
-        UserPrincipal userPrincipal = new UserPrincipal(existing); // use UserPrincipal, not Spring User
-
+        UserPrincipal userPrincipal = new UserPrincipal(existing);
         Authentication authentication = mock(Authentication.class);
         doReturn(userPrincipal).when(authentication).getPrincipal();
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
@@ -134,7 +133,7 @@ class AuthServiceTest {
         when(jwtService.generateToken(any())).thenReturn("mock-jwt-token");
 
         // Act
-        AuthResponse response = authService.login(request);
+        AuthResponse response = authService.login(existing.getEmail(), "plainPassword");
 
         // Assert
         assertNotNull(response);
@@ -144,44 +143,36 @@ class AuthServiceTest {
         assertEquals("mock-jwt-token", response.getToken());
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(userRepository, never()).findByEmail(any());
         verify(jwtService).generateToken(any());
+        verify(userRepository, never()).findByEmail(any());
     }
 
     @Test
     void login_ShouldThrowException_WhenCredentialsAreInvalid() {
         // Arrange
-        User request = User.builder()
-                .email("user@email.com")
-                .password("wrongPassword")
-                .build();
-
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenThrow(new BadCredentialsException("Invalid credentials"));
 
         // Act + Assert
-        assertThrows(BadCredentialsException.class, () -> authService.login(request));
+        assertThrows(BadCredentialsException.class,
+                () -> authService.login("user@email.com", "wrongPassword"));
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(userRepository, never()).findByEmail(any());
         verify(jwtService, never()).generateToken(any());
+        verify(userRepository, never()).findByEmail(any());
     }
 
     @Test
     void login_ShouldThrowIllegalStateException_WhenPrincipalIsUnexpectedType() {
         // Arrange
-        User request = User.builder()
-                .email("user@email.com")
-                .password("password")
-                .build();
-
         Authentication authentication = mock(Authentication.class);
         doReturn("not-a-user-principal").when(authentication).getPrincipal();
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
 
         // Act + Assert
-        assertThrows(IllegalStateException.class, () -> authService.login(request));
+        assertThrows(IllegalStateException.class,
+                () -> authService.login("user@email.com", "password"));
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(jwtService, never()).generateToken(any());

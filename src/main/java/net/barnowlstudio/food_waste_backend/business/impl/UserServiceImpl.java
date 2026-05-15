@@ -5,8 +5,6 @@ import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.UserService;
-import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
-import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,43 +27,29 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser(UpdateUser request) {
+    public void updateUser(String currentEmail, String newEmail, String newName) {
         // Makes sure user exists (Current email)
-        User existing = userRepository.findByEmail(request.getCurrentEmail())
-                .orElseThrow(() -> UserNotFoundException.byEmail(request.getCurrentEmail()));
+        User existing = userRepository.findByEmail(currentEmail)
+                .orElseThrow(() -> UserNotFoundException.byEmail(currentEmail));
 
         // Makes sure user isn't trying to change email to an existing user's email
-        if (!existing.getEmail().equals(request.getEmail())
-                && userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new DuplicateEmailException(request.getEmail());
+        if (!existing.getEmail().equals(newEmail)
+                && userRepository.findByEmail(newEmail).isPresent()) {
+            throw new DuplicateEmailException(newEmail);
         }
 
-        User updated = User.builder()
-                .id(existing.getId())
-                .email(request.getEmail())
-                .name(request.getName())
-                .build();
-
-        userRepository.update(updated);
+        userRepository.update(existing.getEmail(), newEmail, newName, null);
     }
 
     @Override
-    public void changePassword(ChangePassword request) {
+    public void changePassword(String userEmail, String currentPassword ,String newPassword) {
+        User existing = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> UserNotFoundException.byEmail(userEmail));
 
-        User existing = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> UserNotFoundException.byEmail(request.getEmail()));
-
-        if (!passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())){
+        if (!passwordEncoder.matches(currentPassword, existing.getPassword())){
             throw new IncorrectPasswordException();
         }
 
-        User updated = User.builder()
-                .id(existing.getId())
-                .email(existing.getEmail())
-                .name(existing.getName())
-                .password(request.getNewPassword())
-                .build();
-
-        userRepository.update(updated);
+        userRepository.update(userEmail, null, null, passwordEncoder.encode(newPassword));
     }
 }

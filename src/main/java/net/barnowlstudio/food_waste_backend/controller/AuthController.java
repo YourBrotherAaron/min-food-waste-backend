@@ -3,7 +3,6 @@ package net.barnowlstudio.food_waste_backend.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
-import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
@@ -23,25 +22,22 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody CreateUserRequest request){
-        User userToCreate = User.builder()
-                .email(request.getEmail())
-                .name(request.getName())
-                .password(request.getPassword())
-                .build();
-
-        AuthResponse response = authService.register(userToCreate);
+        AuthResponse response = authService.register(
+                        request.getEmail(),
+                        request.getName(),
+                        request.getPassword()
+        );
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        User userToAuthenticate = User.builder()
-                .email(request.getEmail())
-                .password(request.getPassword())
-                .build();
 
-        AuthResponse response = authService.login(userToAuthenticate);
+        AuthResponse response = authService.login(
+                request.getEmail(), request.getPassword()
+        );
+
         return  ResponseEntity.ok(response);
     }
 }

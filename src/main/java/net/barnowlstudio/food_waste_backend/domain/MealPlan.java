@@ -13,6 +13,7 @@ import java.util.List;
 public class MealPlan {
     private Long id;
     private String name;
+    private LocalDateTime lastOpened;
     private LocalDateTime createdAt;
     private List<DetailedRecipe> meals;
 }

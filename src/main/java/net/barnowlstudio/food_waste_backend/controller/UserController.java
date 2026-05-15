@@ -3,8 +3,6 @@ package net.barnowlstudio.food_waste_backend.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.UserService;
-import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
-import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
 import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
@@ -34,33 +32,23 @@ public class UserController {
                 .build());
     }
 
-    @PutMapping("/me/update")
+    @PatchMapping("/me/update")
     public ResponseEntity<Void> updateUser(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody UpdateUserRequest request
     ) {
-        UpdateUser update = UpdateUser.builder()
-                .currentEmail(principal.getUsername())
-                .email(request.getEmail())
-                .name(request.getName())
-                .build();
 
-        userService.updateUser(update);
+        userService.updateUser(principal.getUsername(), request.getEmail(), request.getName());
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/me/update-password")
+    @PatchMapping("/me/update-password")
     public ResponseEntity<Void> changePassword(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody ChangePasswordRequest request
     ) {
-        ChangePassword update = ChangePassword.builder()
-                .email(principal.getUsername())
-                .currentPassword(request.getCurrentPassword())
-                .newPassword(request.getNewPassword())
-                .build();
 
-        userService.changePassword(update);
+        userService.changePassword(principal.getUsername(), request.getCurrentPassword(), request.getNewPassword());
         return ResponseEntity.noContent().build();
     }
 }

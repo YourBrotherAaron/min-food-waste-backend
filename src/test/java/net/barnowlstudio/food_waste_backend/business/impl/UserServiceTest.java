@@ -3,8 +3,6 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
-import net.barnowlstudio.food_waste_backend.domain.ChangePassword;
-import net.barnowlstudio.food_waste_backend.domain.UpdateUser;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,13 +41,13 @@ class UserServiceTest {
                         .id(1L)
                         .email("user@email.com")
                         .name("user1")
-                        .password("password123")
+                        .password("encodedPassword123")
                         .build(),
                 2L, User.builder()
                         .id(2L)
                         .email("user2@email.com")
                         .name("user2")
-                        .password("password123")
+                        .password("encodedPassword456")
                         .build()
         ));
     }
@@ -57,56 +55,37 @@ class UserServiceTest {
     // --- GET USER ---
 
     @Test
-    void getUserByEmail_ShouldReturnGetUserResponse_WithAllFields() {
-        // Arrange
+    void getUserByEmail_ShouldReturnUser_WithAllFields() {
         User existing = users.get(1L);
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
-        // Act
         User response = userService.getUserByEmail(existing.getEmail());
 
-        // Assert
         assertNotNull(response);
         assertEquals(existing.getId(), response.getId());
         assertEquals(existing.getEmail(), response.getEmail());
         assertEquals(existing.getName(), response.getName());
-
         verify(userRepository).findByEmail(existing.getEmail());
     }
 
     @Test
-    void getUser_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
-        // Arrange
-        String blankEmail = "";
-
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(blankEmail));
-
+    void getUserByEmail_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
+        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(""));
         verify(userRepository, never()).findByEmail(anyString());
     }
 
     @Test
-    void getUser_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
-        // Arrange
-        String blankEmail = "   ";
-
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(blankEmail));
-
+    void getUserByEmail_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
+        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail("   "));
         verify(userRepository, never()).findByEmail(anyString());
     }
 
     @Test
-    void getUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        // Arrange
-        String invalidEmail = "Invalid@email.com";
+    void getUserByEmail_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
+        String invalidEmail = "invalid@email.com";
+        when(userRepository.findByEmail(invalidEmail)).thenReturn(Optional.empty());
 
-        when(userRepository.findByEmail(invalidEmail))
-                .thenReturn(Optional.empty());
-
-        // Act + Assert
         assertThrows(UserNotFoundException.class, () -> userService.getUserByEmail(invalidEmail));
-
         verify(userRepository).findByEmail(invalidEmail);
     }
 
@@ -114,145 +93,88 @@ class UserServiceTest {
 
     @Test
     void updateUser_ShouldUpdateSuccessfully_WhenEmailIsUnchanged() {
-        // Arrange
         User existing = users.get(1L);
-        UpdateUser request = UpdateUser.builder()
-                .currentEmail(existing.getEmail())
-                .email(existing.getEmail())
-                .name("updatedName")
-                .build();
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
-        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
+        userService.updateUser(existing.getEmail(), existing.getEmail(), "updatedName");
 
-        // Act
-        userService.updateUser(request);
-
-        // Assert
-        verify(userRepository).update(User.builder()
-                .id(existing.getId())
-                .email(request.getEmail())
-                .name(request.getName())
-                .build());
+        verify(userRepository).update(existing.getEmail(), existing.getEmail(), "updatedName", null);
     }
 
     @Test
     void updateUser_ShouldUpdateSuccessfully_WhenEmailIsChangedAndNotTaken() {
-        // Arrange
         User existing = users.get(1L);
-        UpdateUser request = UpdateUser.builder()
-                .currentEmail(existing.getEmail())
-                .email("newEmail")
-                .name("updatedName")
-                .build();
+        String newEmail = "new@email.com";
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
 
-        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
+        userService.updateUser(existing.getEmail(), newEmail, "updatedName");
 
-        // Act
-        userService.updateUser(request);
-
-        // Assert
-        verify(userRepository).update(User.builder()
-                .id(existing.getId())
-                .email(request.getEmail())
-                .name(request.getName())
-                .build());
+        verify(userRepository).update(existing.getEmail(), newEmail, "updatedName", null);
     }
 
     @Test
     void updateUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        // Arrange
-        UpdateUser request = UpdateUser.builder()
-                .currentEmail("Invalid@email.com")
-                .email("email@email.com")
-                .name("name")
-                .build();
+        String invalidEmail = "invalid@email.com";
+        when(userRepository.findByEmail(invalidEmail)).thenReturn(Optional.empty());
 
-        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class,
+                () -> userService.updateUser(invalidEmail, "new@email.com", "name"));
 
-        // Act + Assert
-        assertThrows(UserNotFoundException.class, () -> userService.updateUser(request));
-        verify(userRepository, never()).update(any(User.class));
+        verify(userRepository, never()).update(anyString(), anyString(), anyString(), any());
     }
 
     @Test
-    void updateUser_ShouldThrowDuplicateEmailException_WhenEmailIsTaken() {
-        // Arrange
+    void updateUser_ShouldThrowDuplicateEmailException_WhenNewEmailIsTaken() {
         User existing = users.get(1L);
         User otherUser = users.get(2L);
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(otherUser.getEmail())).thenReturn(Optional.of(otherUser));
 
-        UpdateUser request = UpdateUser.builder()
-                .currentEmail(existing.getEmail())
-                .email(otherUser.getEmail())
-                .name("name")
-                .build();
+        assertThrows(DuplicateEmailException.class,
+                () -> userService.updateUser(existing.getEmail(), otherUser.getEmail(), "name"));
 
-        when(userRepository.findByEmail(request.getCurrentEmail())).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(otherUser));
-
-        // Act + Assert
-        assertThrows(DuplicateEmailException.class, () -> userService.updateUser(request));
-        verify(userRepository, never()).update(any(User.class));
+        verify(userRepository, never()).update(anyString(), anyString(), anyString(), any());
     }
 
     // --- CHANGE PASSWORD ---
 
     @Test
     void changePassword_ShouldUpdateSuccessfully_WhenCurrentPasswordIsCorrect() {
-        // Arrange
         User existing = users.get(1L);
-        ChangePassword request = ChangePassword.builder()
-                .email(existing.getEmail())
-                .currentPassword(existing.getPassword())
-                .newPassword("newPassword")
-                .build();
+        String rawCurrentPassword = "plainPassword";
+        String rawNewPassword = "newPlainPassword";
+        String encodedNewPassword = "encodedNewPassword";
 
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
-        when(passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())).thenReturn(true);
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches(rawCurrentPassword, existing.getPassword())).thenReturn(true);
+        when(passwordEncoder.encode(rawNewPassword)).thenReturn(encodedNewPassword);
 
-        // Act
-        userService.changePassword(request);
+        userService.changePassword(existing.getEmail(), rawCurrentPassword, rawNewPassword);
 
-        // Assert
-        verify(userRepository).update(User.builder()
-                .id(existing.getId())
-                .email(existing.getEmail())
-                .name(existing.getName())
-                .password(request.getNewPassword())
-                .build());
+        verify(userRepository).update(existing.getEmail(), null, null, encodedNewPassword);
     }
 
     @Test
     void changePassword_ShouldThrowIncorrectPasswordException_WhenCurrentPasswordIsWrong() {
-        // Arrange
         User existing = users.get(1L);
-        ChangePassword request = ChangePassword.builder()
-                .email(existing.getEmail())
-                .currentPassword("wrongPassword")
-                .newPassword("newPassword")
-                .build();
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("wrongPassword", existing.getPassword())).thenReturn(false);
 
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(existing));
-        when(passwordEncoder.matches(request.getCurrentPassword(), existing.getPassword())).thenReturn(false);
+        assertThrows(IncorrectPasswordException.class,
+                () -> userService.changePassword(existing.getEmail(), "wrongPassword", "newPassword"));
 
-        // Act + Assert
-        assertThrows(IncorrectPasswordException.class, () -> userService.changePassword(request));
-        verify(userRepository, never()).update(any(User.class));
+        verify(userRepository, never()).update(anyString(), any(), any(), any());
     }
 
     @Test
     void changePassword_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        // Arrange
-        ChangePassword request = ChangePassword.builder()
-                .email("Invalid@email.com")
-                .currentPassword("currentPassword")
-                .newPassword("newPassword")
-                .build();
+        String invalidEmail = "invalid@email.com";
+        when(userRepository.findByEmail(invalidEmail)).thenReturn(Optional.empty());
 
-        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class,
+                () -> userService.changePassword(invalidEmail, "currentPassword", "newPassword"));
 
-        // Arrange + Assert
-        assertThrows(UserNotFoundException.class, () -> userService.changePassword(request));
-        verify(userRepository, never()).update(any(User.class));
+        verify(userRepository, never()).update(anyString(), any(), any(), any());
     }
 }

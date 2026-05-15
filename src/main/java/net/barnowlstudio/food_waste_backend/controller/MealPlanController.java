@@ -6,6 +6,7 @@ import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.domain.*;
 import net.barnowlstudio.food_waste_backend.dto.MealPlanDTO;
 import net.barnowlstudio.food_waste_backend.dto.request.AddMealPlanToUserRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.UpdateMealPlanRequest;
 import net.barnowlstudio.food_waste_backend.mapper.MealPlanMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -63,5 +64,15 @@ public class MealPlanController {
         );
 
         return ResponseEntity.ok(mealPlanMapper.toDTO(saved));
+    }
+
+    @PatchMapping
+    public ResponseEntity<Void> updateUserMealPlan(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody UpdateMealPlanRequest request
+    ) {
+
+        mealPlanService.updateMealPlan(principal.getUsername(), request.getId(), request.getName());
+        return ResponseEntity.noContent().build();
     }
 }

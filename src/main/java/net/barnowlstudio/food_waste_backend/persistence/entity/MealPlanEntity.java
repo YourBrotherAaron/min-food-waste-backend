@@ -27,6 +27,9 @@ public class MealPlanEntity {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "last_opened", nullable = false)
+    private LocalDateTime lastOpened;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

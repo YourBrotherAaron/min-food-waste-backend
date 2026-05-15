@@ -10,6 +10,7 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,14 +18,22 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
 
     @Override
-    public AuthResponse register(User request) {
-        if (userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new DuplicateEmailException(request.getEmail());
+    public AuthResponse register(String email, String name, String password) {
+        if (userRepository.findByEmail(email).isPresent()){
+            throw new DuplicateEmailException(email);
         }
-        User saved = userRepository.save(request);
+
+        User toSave = User.builder()
+                .email(email)
+                .name(name)
+                .password(passwordEncoder.encode(password))
+                .build();
+
+        User saved = userRepository.save(toSave);
 
         String token = jwtService.generateToken(
                 new UserPrincipal(
@@ -41,11 +50,11 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public AuthResponse login(User request) {
+    public AuthResponse login(String email, String password) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
+                        email,
+                        password
                 )
         );
 

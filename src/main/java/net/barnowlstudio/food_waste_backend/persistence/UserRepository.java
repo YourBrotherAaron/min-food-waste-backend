@@ -6,7 +6,6 @@ import java.util.Optional;
 
 public interface UserRepository {
     User save(User user);
-    User update(User user);
-    Optional<User> findById(Long id);
+    User update(String currentEmail, String newEmail, String newName, String newPassword);
     Optional<User> findByEmail(String email);
 }
