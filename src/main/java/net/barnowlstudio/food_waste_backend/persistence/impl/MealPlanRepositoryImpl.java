@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 @Repository
 @RequiredArgsConstructor
@@ -83,6 +85,11 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
         UserEntity foundUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 
+        List<Long> recipeIds = request.getMeals().stream()
+                .map(DetailedRecipe::getExternalId)
+                .toList();
+        System.out.println("[addMealPlanToUser] Processing recipe IDs: " + recipeIds);
+
         List<DetailedRecipeEntity> resolvedMeals = request.getMeals()
                 .stream()
                 .map(this::findOrCreateDetailedRecipeEntity)
@@ -117,14 +124,19 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                 })
                 .toList();
 
-        List<RecipeIngredientEntity> ingredients = recipe.getIngredients().stream()
-                .map(ingredient -> RecipeIngredientEntity.builder()
-                        .recipe(recipeEntity)
-                        .ingredient(findOrCreateIngredientEntity(ingredient))
-                        .amount(ingredient.getAmount())
-                        .unit(ingredient.getUnit())
-                        .build())
-                .toList();
+        // Use LinkedHashMap keyed by ingredient id to drop duplicate (recipe, ingredient) pairs
+        // that arise when Spoonacular returns the same ingredient more than once for a recipe.
+        Map<Long, RecipeIngredientEntity> ingredientMap = new LinkedHashMap<>();
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            IngredientEntity ingredientEntity = findOrCreateIngredientEntity(ingredient);
+            ingredientMap.putIfAbsent(ingredientEntity.getId(), RecipeIngredientEntity.builder()
+                    .recipe(recipeEntity)
+                    .ingredient(ingredientEntity)
+                    .amount(ingredient.getAmount())
+                    .unit(ingredient.getUnit())
+                    .build());
+        }
+        List<RecipeIngredientEntity> ingredients = List.copyOf(ingredientMap.values());
 
         recipeEntity.setInstructions(instructions);
         recipeEntity.setIngredients(ingredients);
