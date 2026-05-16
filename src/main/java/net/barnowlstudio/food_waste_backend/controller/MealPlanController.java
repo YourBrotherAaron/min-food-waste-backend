@@ -66,13 +66,12 @@ public class MealPlanController {
         return ResponseEntity.ok(mealPlanMapper.toDTO(saved));
     }
 
-    @PatchMapping
+    @PatchMapping("/me")
     public ResponseEntity<Void> updateUserMealPlan(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody UpdateMealPlanRequest request
     ) {
-
-        mealPlanService.updateMealPlan(principal.getUsername(), request.getId(), request.getName());
+        mealPlanService.updateMealPlan(principal.getUsername(), request.getMealPlanId(), request.getName());
         return ResponseEntity.noContent().build();
     }
 }

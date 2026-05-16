@@ -19,7 +19,7 @@ public class UpdateMealPlanRequest {
 
     @NotNull(message = "Meal plan id is required")
     @Min(value = 1, message = "Meal plan id must be greater than 0")
-    private Long id;
+    private Long mealPlanId;
 
     @NotBlank(message = "Meal plan name is required")
     @Size(min = 2, max = 100, message = "Meal plan name must be between 2 and 100 characters")
