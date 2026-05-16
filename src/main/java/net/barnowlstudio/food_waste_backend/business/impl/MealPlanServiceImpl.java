@@ -68,9 +68,6 @@ public class MealPlanServiceImpl implements MealPlanService {
             throw new IllegalArgumentException("External recipe ids cannot be empty");
         }
 
-        User existing = userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
-
         MealPlan toSave = MealPlan.builder()
                 .name(mealPlanName)
                 .createdAt(LocalDateTime.now())
@@ -78,7 +75,7 @@ public class MealPlanServiceImpl implements MealPlanService {
                 .meals(spoonacularService.getBulkRecipesByIds(externalRecipeIds))
                 .build();
 
-        return mealPlanRepository.addMealPlanToUser(existing.getEmail(), toSave);
+        return mealPlanRepository.addMealPlanToUser(email, toSave);
     }
 
     @Override

@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +45,6 @@ class MealPlanServiceTest {
 
     @Test
     void getUserMealPlans_ShouldReturnListOfMealPlans_WhenUserExists() {
-        // Arrange
         String email = "real@email.com";
 
         User user = User.builder()
@@ -61,12 +61,9 @@ class MealPlanServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(mealPlanRepository.getUserMealPlans(email)).thenReturn(mealPlans);
 
-        // Act
         List<MealPlan> result = mealPlanService.getUserMealPlans(email);
 
-        // Assert
         assertEquals(mealPlans, result);
-
         verify(userRepository).findByEmail(email);
         verify(mealPlanRepository).getUserMealPlans(email);
         verifyNoInteractions(spoonacularService);
@@ -76,7 +73,6 @@ class MealPlanServiceTest {
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void getUserMealPlans_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
-        // Act + Assert
         assertThrows(
                 IllegalArgumentException.class,
                 () -> mealPlanService.getUserMealPlans(email)
@@ -87,12 +83,10 @@ class MealPlanServiceTest {
 
     @Test
     void getUserMealPlans_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        // Arrange
         String email = "missing@example.com";
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        // Act + Assert
         assertThrows(UserNotFoundException.class, () -> mealPlanService.getUserMealPlans(email));
 
         verify(userRepository).findByEmail(email);
@@ -103,31 +97,57 @@ class MealPlanServiceTest {
 
     @Test
     void getUserMealPlanById_ShouldReturnMealPlan_WhenEmailAndIdAreValid() {
-        // Arrange
         String email = "real@email.com";
         Long mealPlanId = 5L;
-        MealPlan mealPlan = MealPlan.builder()
+
+        MealPlan retrieved = MealPlan.builder()
                 .id(mealPlanId)
                 .name("Week plan")
+                .createdAt(LocalDateTime.now())
+                .meals(List.of())
                 .build();
 
-        when(mealPlanRepository.findByIdAndUserEmail(mealPlanId, email)).thenReturn(mealPlan);
+        when(mealPlanRepository.findByIdAndUserEmail(mealPlanId, email)).thenReturn(retrieved);
+        when(mealPlanRepository.save(eq(email), any(MealPlan.class))).thenReturn(retrieved);
 
-        // Act
         MealPlan result = mealPlanService.getUserMealPlanById(email, mealPlanId);
 
-        // Assert
-        assertEquals(mealPlan, result);
+        assertEquals(retrieved, result);
 
         verify(mealPlanRepository).findByIdAndUserEmail(mealPlanId, email);
+        verify(mealPlanRepository).save(eq(email), any(MealPlan.class));
         verifyNoInteractions(userRepository, spoonacularService);
+    }
+
+    @Test
+    void getUserMealPlanById_ShouldUpdateLastOpened_WhenCalled() {
+        String email = "real@email.com";
+        Long mealPlanId = 5L;
+        LocalDateTime before = LocalDateTime.now().minusDays(1);
+
+        MealPlan retrieved = MealPlan.builder()
+                .id(mealPlanId)
+                .name("Week plan")
+                .lastOpened(before)
+                .createdAt(before)
+                .meals(List.of())
+                .build();
+
+        when(mealPlanRepository.findByIdAndUserEmail(mealPlanId, email)).thenReturn(retrieved);
+        when(mealPlanRepository.save(eq(email), any(MealPlan.class))).thenReturn(retrieved);
+
+        mealPlanService.getUserMealPlanById(email, mealPlanId);
+
+        ArgumentCaptor<MealPlan> captor = ArgumentCaptor.forClass(MealPlan.class);
+        verify(mealPlanRepository).save(eq(email), captor.capture());
+
+        assertTrue(captor.getValue().getLastOpened().isAfter(before));
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
-        // Act + Assert
         assertThrows(
                 IllegalArgumentException.class,
                 () -> mealPlanService.getUserMealPlanById(email, 1L)
@@ -140,8 +160,10 @@ class MealPlanServiceTest {
     @NullSource
     @ValueSource(longs = {0, -1})
     void getUserMealPlanById_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsInvalid(Long mealPlanId) {
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> mealPlanService.getUserMealPlanById("real@email.com", mealPlanId));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.getUserMealPlanById("real@email.com", mealPlanId)
+        );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
@@ -149,17 +171,10 @@ class MealPlanServiceTest {
     // --- ADD MEAL PLAN TO USER ---
 
     @Test
-    void addMealPlanToUser_ShouldSaveMealPlan_WhenUserExists() {
-        // Arrange
+    void addMealPlanToUser_ShouldSaveMealPlan_WhenInputIsValid() {
         String email = "test@email.com";
         String mealPlanName = "Week 55";
         List<Long> externalRecipeIds = List.of(100L, 200L);
-
-        User user = User.builder()
-                .id(1L)
-                .email(email)
-                .name("Test User")
-                .build();
 
         List<DetailedRecipe> recipes = List.of(
                 DetailedRecipe.builder().externalId(100L).title("Pasta").build(),
@@ -172,58 +187,59 @@ class MealPlanServiceTest {
                 .meals(recipes)
                 .build();
 
-        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(spoonacularService.getBulkRecipesByIds(externalRecipeIds)).thenReturn(recipes);
         when(mealPlanRepository.addMealPlanToUser(eq(email), any(MealPlan.class))).thenReturn(savedMealPlan);
 
-        // Act
         MealPlan response = mealPlanService.addMealPlanToUser(email, mealPlanName, externalRecipeIds);
 
-        // Assert
         assertEquals(savedMealPlan, response);
 
-        verify(userRepository).findByEmail(email);
         verify(spoonacularService).getBulkRecipesByIds(externalRecipeIds);
 
-        ArgumentCaptor<MealPlan> mealPlanCaptor = ArgumentCaptor.forClass(MealPlan.class);
-        verify(mealPlanRepository).addMealPlanToUser(eq(email), mealPlanCaptor.capture());
+        ArgumentCaptor<MealPlan> captor = ArgumentCaptor.forClass(MealPlan.class);
+        verify(mealPlanRepository).addMealPlanToUser(eq(email), captor.capture());
 
-        MealPlan capturedMealPlan = mealPlanCaptor.getValue();
-        assertNull(capturedMealPlan.getId());
-        assertEquals(mealPlanName, capturedMealPlan.getName());
-        assertEquals(recipes, capturedMealPlan.getMeals());
-        assertNotNull(capturedMealPlan.getCreatedAt());
+        MealPlan captured = captor.getValue();
+        assertNull(captured.getId());
+        assertEquals(mealPlanName, captured.getName());
+        assertEquals(recipes, captured.getMeals());
+        assertNotNull(captured.getCreatedAt());
+        assertNotNull(captured.getLastOpened());
+
+        verifyNoInteractions(userRepository);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
-        //Arrange
-        List<Long> mealIds = List.of(1L);
-
-        // Act + Assert
         assertThrows(
                 IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", mealIds)
+                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", List.of(1L))
+        );
+
+        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenMealPlanNameIsInvalid(String name) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.addMealPlanToUser("test@email.com", name, List.of(1L))
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
 
     @Test
-    void addMealPlanToUser_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        // Arrange
-        String email = "missing@example.com";
-        List<Long> mealIds = List.of(1L);
+    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenRecipeIdsAreEmpty() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.addMealPlanToUser("test@email.com", "My meal plan", List.of())
+        );
 
-        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
-
-        // Act + Assert
-        assertThrows(UserNotFoundException.class,
-                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", mealIds));
-
-        verify(userRepository).findByEmail(email);
-        verifyNoInteractions(mealPlanRepository, spoonacularService);
+        verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
 }
