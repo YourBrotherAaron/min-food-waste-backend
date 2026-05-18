@@ -126,13 +126,16 @@ class UserServiceTest {
 
     @Test
     void updateUser_ShouldThrowDuplicateEmailException_WhenNewEmailIsTaken() {
+        //Arrange
         User existing = users.get(1L);
         User otherUser = users.get(2L);
+        String existingEmail = existing.getEmail();
+        String otherEmail = otherUser.getEmail();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(otherUser.getEmail())).thenReturn(Optional.of(otherUser));
 
         assertThrows(DuplicateEmailException.class,
-                () -> userService.updateUser(existing.getEmail(), otherUser.getEmail(), "name"));
+                () -> userService.updateUser(existingEmail, otherEmail, "name"));
 
         verify(userRepository, never()).update(anyString(), anyString(), anyString(), any());
     }
@@ -158,11 +161,12 @@ class UserServiceTest {
     @Test
     void changePassword_ShouldThrowIncorrectPasswordException_WhenCurrentPasswordIsWrong() {
         User existing = users.get(1L);
+        String existingEmail = existing.getEmail();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(passwordEncoder.matches("wrongPassword", existing.getPassword())).thenReturn(false);
 
         assertThrows(IncorrectPasswordException.class,
-                () -> userService.changePassword(existing.getEmail(), "wrongPassword", "newPassword"));
+                () -> userService.changePassword(existingEmail, "wrongPassword", "newPassword"));
 
         verify(userRepository, never()).update(anyString(), any(), any(), any());
     }

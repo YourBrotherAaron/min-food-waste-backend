@@ -213,9 +213,12 @@ class MealPlanServiceTest {
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
+        // Arrange
+        List<Long> externalRecipeIds = List.of(1L);
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", List.of(1L))
+                () -> mealPlanService.addMealPlanToUser(email, "My meal plan", externalRecipeIds)
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
@@ -225,9 +228,12 @@ class MealPlanServiceTest {
     @NullAndEmptySource
     @ValueSource(strings = {" "})
     void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenMealPlanNameIsInvalid(String name) {
+        // Arrange
+        List<Long> externalRecipeIds = List.of(1L);
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser("test@email.com", name, List.of(1L))
+                () -> mealPlanService.addMealPlanToUser("test@email.com", name, externalRecipeIds)
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
@@ -235,9 +241,12 @@ class MealPlanServiceTest {
 
     @Test
     void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenRecipeIdsAreEmpty() {
+        // Arrange
+        List<Long> externalRecipeIds = List.of();
+
         assertThrows(
                 IllegalArgumentException.class,
-                () -> mealPlanService.addMealPlanToUser("test@email.com", "My meal plan", List.of())
+                () -> mealPlanService.addMealPlanToUser("test@email.com", "My meal plan", externalRecipeIds)
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);

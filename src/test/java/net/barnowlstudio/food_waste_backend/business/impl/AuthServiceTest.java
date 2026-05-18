@@ -105,12 +105,13 @@ class AuthServiceTest {
     void register_ShouldThrowDuplicateEmailException_WhenEmailAlreadyExists() {
         // Arrange
         User existing = users.get(1L);
+        String existingEmail = existing.getEmail();
 
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
 
         // Act + Assert
         assertThrows(DuplicateEmailException.class,
-                () -> authService.register(existing.getEmail(), "name", "password"));
+                () -> authService.register(existingEmail, "name", "password"));
 
         verify(userRepository).findByEmail(existing.getEmail());
         verify(passwordEncoder, never()).encode(any());

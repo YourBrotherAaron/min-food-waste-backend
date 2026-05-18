@@ -7,7 +7,6 @@ import net.barnowlstudio.food_waste_backend.mapper.UserMapper;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

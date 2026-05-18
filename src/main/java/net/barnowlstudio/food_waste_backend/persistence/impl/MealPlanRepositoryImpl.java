@@ -88,7 +88,6 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
         List<Long> recipeIds = request.getMeals().stream()
                 .map(DetailedRecipe::getExternalId)
                 .toList();
-        System.out.println("[addMealPlanToUser] Processing recipe IDs: " + recipeIds);
 
         List<DetailedRecipeEntity> resolvedMeals = request.getMeals()
                 .stream()

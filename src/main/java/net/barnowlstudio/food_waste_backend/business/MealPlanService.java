@@ -2,7 +2,6 @@ package net.barnowlstudio.food_waste_backend.business;
 
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MealPlanService {
