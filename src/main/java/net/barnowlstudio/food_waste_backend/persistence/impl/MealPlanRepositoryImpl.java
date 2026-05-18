@@ -85,10 +85,6 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
         UserEntity foundUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> UserNotFoundException.byEmail(email));
 
-        List<Long> recipeIds = request.getMeals().stream()
-                .map(DetailedRecipe::getExternalId)
-                .toList();
-
         List<DetailedRecipeEntity> resolvedMeals = request.getMeals()
                 .stream()
                 .map(this::findOrCreateDetailedRecipeEntity)
