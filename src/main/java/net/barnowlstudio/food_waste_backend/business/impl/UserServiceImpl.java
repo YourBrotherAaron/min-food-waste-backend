@@ -23,14 +23,14 @@ public class UserServiceImpl implements UserService {
         }
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+                .orElseThrow(() -> new  UserNotFoundException(email));
     }
 
     @Override
     public void updateUser(String currentEmail, String newEmail, String newName) {
         // Makes sure user exists (Current email)
         User existing = userRepository.findByEmail(currentEmail)
-                .orElseThrow(() -> UserNotFoundException.byEmail(currentEmail));
+                .orElseThrow(() -> new UserNotFoundException(currentEmail));
 
         // Makes sure user isn't trying to change email to an existing user's email
         if (!existing.getEmail().equals(newEmail)
@@ -44,7 +44,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void changePassword(String userEmail, String currentPassword ,String newPassword) {
         User existing = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> UserNotFoundException.byEmail(userEmail));
+                .orElseThrow(() -> new UserNotFoundException(userEmail));
 
         if (!passwordEncoder.matches(currentPassword, existing.getPassword())){
             throw new IncorrectPasswordException();

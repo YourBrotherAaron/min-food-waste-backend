@@ -38,7 +38,7 @@ public class FavoriteRecipeController {
         );
     }
 
-    @PostMapping("{externalId}")
+    @PostMapping("/{externalId}")
     public ResponseEntity<DetailedRecipeDTO> addFavorite(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long externalId

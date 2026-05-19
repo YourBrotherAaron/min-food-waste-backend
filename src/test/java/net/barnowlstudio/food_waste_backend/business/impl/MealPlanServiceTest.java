@@ -6,6 +6,7 @@ import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
+import net.barnowlstudio.food_waste_backend.persistence.RecipeRepository;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +38,9 @@ class MealPlanServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private RecipeRepository recipeRepository; // add this
 
     @InjectMocks
     private MealPlanServiceImpl mealPlanService;
@@ -250,5 +254,65 @@ class MealPlanServiceTest {
         );
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
+    }
+
+    @Test
+    void addMealPlanToUser_ShouldUseCachedRecipes_WhenAllRecipesExistLocally() {
+        String email = "test@email.com";
+        List<Long> ids = List.of(100L, 200L);
+
+        DetailedRecipe r1 = DetailedRecipe.builder().externalId(100L).title("Pasta").build();
+        DetailedRecipe r2 = DetailedRecipe.builder().externalId(200L).title("Soup").build();
+
+        MealPlan saved = MealPlan.builder().id(10L).name("Week 55").meals(List.of(r1, r2)).build();
+
+        when(recipeRepository.findByExternalRecipeId(100L)).thenReturn(r1);
+        when(recipeRepository.findByExternalRecipeId(200L)).thenReturn(r2);
+        when(mealPlanRepository.addMealPlanToUser(eq(email), any())).thenReturn(saved);
+
+        mealPlanService.addMealPlanToUser(email, "Week 55", ids);
+
+        verify(recipeRepository).findByExternalRecipeId(100L);
+        verify(recipeRepository).findByExternalRecipeId(200L);
+        verifyNoInteractions(spoonacularService); // key assertion
+    }
+
+    @Test
+    void addMealPlanToUser_ShouldFetchFromSpoonacular_WhenNoRecipesCached() {
+        String email = "test@email.com";
+        List<Long> ids = List.of(100L, 200L);
+
+        DetailedRecipe r1 = DetailedRecipe.builder().externalId(100L).title("Pasta").build();
+        DetailedRecipe r2 = DetailedRecipe.builder().externalId(200L).title("Soup").build();
+
+        MealPlan saved = MealPlan.builder().id(10L).name("Week 55").meals(List.of(r1, r2)).build();
+
+        when(recipeRepository.findByExternalRecipeId(any())).thenReturn(null);
+        when(spoonacularService.getBulkRecipesByIds(ids)).thenReturn(List.of(r1, r2));
+        when(mealPlanRepository.addMealPlanToUser(eq(email), any())).thenReturn(saved);
+
+        mealPlanService.addMealPlanToUser(email, "Week 55", ids);
+
+        verify(spoonacularService).getBulkRecipesByIds(ids); // Spoonacular was called
+    }
+
+    @Test
+    void addMealPlanToUser_ShouldOnlyFetchMissingRecipes_WhenSomeAreCached() {
+        String email = "test@email.com";
+        List<Long> ids = List.of(100L, 200L);
+
+        DetailedRecipe r1 = DetailedRecipe.builder().externalId(100L).title("Pasta").build();
+        DetailedRecipe r2 = DetailedRecipe.builder().externalId(200L).title("Soup").build();
+
+        MealPlan saved = MealPlan.builder().id(10L).name("Week 55").meals(List.of(r1, r2)).build();
+
+        when(recipeRepository.findByExternalRecipeId(100L)).thenReturn(r1);  // cached
+        when(recipeRepository.findByExternalRecipeId(200L)).thenReturn(null); // missing
+        when(spoonacularService.getBulkRecipesByIds(List.of(200L))).thenReturn(List.of(r2));
+        when(mealPlanRepository.addMealPlanToUser(eq(email), any())).thenReturn(saved);
+
+        mealPlanService.addMealPlanToUser(email, "Week 55", ids);
+
+        verify(spoonacularService).getBulkRecipesByIds(List.of(200L)); // only missing ID
     }
 }

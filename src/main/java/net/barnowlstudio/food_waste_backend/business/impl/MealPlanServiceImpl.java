@@ -4,14 +4,18 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
+import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
+import net.barnowlstudio.food_waste_backend.persistence.RecipeRepository;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +23,7 @@ public class MealPlanServiceImpl implements MealPlanService {
     private final SpoonacularService spoonacularService;
     private final MealPlanRepository mealPlanRepository;
     private final UserRepository userRepository;
+    private final RecipeRepository recipeRepository;
 
     @Override
     public List<MealPlan> getUserMealPlans(String email) {
@@ -68,11 +73,32 @@ public class MealPlanServiceImpl implements MealPlanService {
             throw new IllegalArgumentException("External recipe ids cannot be empty");
         }
 
+        List<DetailedRecipe> cachedRecipes = externalRecipeIds.stream()
+                .map(recipeRepository::findByExternalRecipeId)
+                .filter(Objects::nonNull)
+                .toList();
+
+        List<Long> cachedIds = cachedRecipes.stream()
+                .map(DetailedRecipe::getExternalId)
+                .toList();
+
+        List<Long> missingIds = externalRecipeIds.stream()
+                .filter(id -> !cachedIds.contains(id))
+                .toList();
+
+        List<DetailedRecipe> fetchedRecipes = missingIds.isEmpty()
+                ? List.of()
+                : spoonacularService.getBulkRecipesByIds(missingIds);
+
+        List<DetailedRecipe> allRecipes = new ArrayList<>();
+        allRecipes.addAll(cachedRecipes);
+        allRecipes.addAll(fetchedRecipes);
+
         MealPlan toSave = MealPlan.builder()
                 .name(mealPlanName)
                 .createdAt(LocalDateTime.now())
                 .lastOpened(LocalDateTime.now())
-                .meals(spoonacularService.getBulkRecipesByIds(externalRecipeIds))
+                .meals(allRecipes)
                 .build();
 
         return mealPlanRepository.addMealPlanToUser(email, toSave);

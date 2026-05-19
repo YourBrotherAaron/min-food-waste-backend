@@ -44,6 +44,7 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
     }
 
     @Override
+    @Transactional
     public DetailedRecipe addFavorite(String email, DetailedRecipe recipe) {
         UserEntity foundUser = userDBRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException(email));
@@ -51,7 +52,7 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
         DetailedRecipeEntity recipeEntity = findOrCreateDetailedRecipeEntity(recipe);
 
         boolean alreadyFavorited = favoriteRecipeDBRepository
-                .existsByUser_IdAndRecipe_ExternalRecipeId(foundUser.getId(), recipe.getId());
+                .existsByUser_IdAndRecipe_ExternalRecipeId(foundUser.getId(), recipe.getExternalId());
 
         if (alreadyFavorited) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Recipe already favorited");
