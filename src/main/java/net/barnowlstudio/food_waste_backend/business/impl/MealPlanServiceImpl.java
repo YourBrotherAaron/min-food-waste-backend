@@ -27,7 +27,7 @@ public class MealPlanServiceImpl implements MealPlanService {
         }
 
         User existing = userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+                .orElseThrow(() -> new UserNotFoundException(email));
 
         return mealPlanRepository.getUserMealPlans(existing.getEmail());
     }

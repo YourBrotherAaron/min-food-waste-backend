@@ -25,14 +25,14 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     private final MealPlanDBRepository mealPlanDBRepository;
     private final RecipeDBRepository recipeDBRepository;
     private final IngredientDBRepository ingredientDBRepository;
-    private final UserDBRepository userRepository;
-    private final MealPlanEntityMapper mapper;
+    private final UserDBRepository userDBRepository;
+    private final MealPlanEntityMapper mealPlanEntityMapper;
 
     @Override
     @Transactional
     public MealPlan save(String email, MealPlan mealPlan) {
-        UserEntity foundUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+        UserEntity foundUser = userDBRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
 
         MealPlanEntity response = mealPlanDBRepository.save(MealPlanEntity.builder()
                 .id(mealPlan.getId())
@@ -48,26 +48,26 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                 )
                 .build());
 
-        return mapper.toDomain(response);
+        return mealPlanEntityMapper.toDomain(response);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MealPlan> getUserMealPlans(String email) {
-        UserEntity foundUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+        UserEntity foundUser = userDBRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
 
         return mealPlanDBRepository.findByUser_Id(foundUser.getId())
                 .stream()
-                .map(mapper::toDomain)
+                .map(mealPlanEntityMapper::toDomain)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public MealPlan findByIdAndUserEmail(Long mealPlanId, String userEmail) {
-        UserEntity foundUser = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> UserNotFoundException.byEmail(userEmail));
+        UserEntity foundUser = userDBRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException(userEmail));
 
         MealPlanEntity retrievedMealPlan = mealPlanDBRepository
                 .findByIdAndUserId(mealPlanId, foundUser.getId())
@@ -76,14 +76,14 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                         "Meal plan not found"
                 ));
 
-        return mapper.toDomain(retrievedMealPlan);
+        return mealPlanEntityMapper.toDomain(retrievedMealPlan);
     }
 
     @Override
     @Transactional
     public MealPlan addMealPlanToUser(String email, MealPlan request) {
-        UserEntity foundUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> UserNotFoundException.byEmail(email));
+        UserEntity foundUser = userDBRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
 
         List<DetailedRecipeEntity> resolvedMeals = request.getMeals()
                 .stream()
@@ -98,7 +98,7 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
                 .recipes(resolvedMeals)
                 .build());
 
-        return mapper.toDomain(saved);
+        return mealPlanEntityMapper.toDomain(saved);
     }
 
     // --- findOrCreate (must stay here — hits the database) ---
@@ -109,11 +109,11 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     }
 
     private DetailedRecipeEntity buildDetailedRecipeEntity(DetailedRecipe recipe) {
-        DetailedRecipeEntity recipeEntity = mapper.toEntity(recipe);
+        DetailedRecipeEntity recipeEntity = mealPlanEntityMapper.toEntity(recipe);
 
         List<InstructionEntity> instructions = recipe.getInstructions().stream()
                 .map(instruction -> {
-                    InstructionEntity entity = mapper.toEntity(instruction);
+                    InstructionEntity entity = mealPlanEntityMapper.toEntity(instruction);
                     entity.setRecipe(recipeEntity); // back-reference MapStruct can't set
                     return entity;
                 })
