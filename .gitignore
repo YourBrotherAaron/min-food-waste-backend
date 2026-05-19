@@ -4,6 +4,9 @@ src/main/resources/application-local.properties
 ### Repomix files ###
 **/repomix-output.xml
 
+### Claude files ###
+.claude
+
 HELP.md
 .gradle
 build/
