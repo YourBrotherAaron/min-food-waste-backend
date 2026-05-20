@@ -50,7 +50,7 @@ public class FavoriteRecipeServiceImpl implements FavoriteRecipeService {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be blank");
         }
-        if (externalRecipeId == null || externalRecipeId <= 1) {
+        if (externalRecipeId == null || externalRecipeId < 1) {
             throw new IllegalArgumentException("External recipe id has to be a valid number");
         }
 

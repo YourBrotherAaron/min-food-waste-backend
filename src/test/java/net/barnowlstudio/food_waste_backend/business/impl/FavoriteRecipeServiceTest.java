@@ -66,7 +66,7 @@ class FavoriteRecipeServiceTest {
     @Test
     void addFavorite_ShouldUseCachedRecipe_WhenRecipeExistsLocally() {
         String email = "test@email.com";
-        Long externalId = 100L;
+        Long externalId = 1L;
         DetailedRecipe cached = DetailedRecipe.builder().externalId(externalId).title("Pasta").build();
 
         when(recipeRepository.findByExternalRecipeId(externalId)).thenReturn(cached);
@@ -81,7 +81,7 @@ class FavoriteRecipeServiceTest {
     @Test
     void addFavorite_ShouldFetchFromSpoonacular_WhenRecipeNotCached() {
         String email = "test@email.com";
-        Long externalId = 100L;
+        Long externalId = 1L;
         DetailedRecipe fetched = DetailedRecipe.builder().externalId(externalId).title("Pasta").build();
 
         when(recipeRepository.findByExternalRecipeId(externalId)).thenReturn(null);
@@ -115,7 +115,7 @@ class FavoriteRecipeServiceTest {
     @Test
     void removeFavorite_ShouldDelegateToRepository_WhenInputIsValid() {
         String email = "test@email.com";
-        Long externalId = 100L;
+        Long externalId = 1L;
 
         favoriteRecipeService.removeFavorite(email, externalId);
 
