@@ -243,11 +243,9 @@ class MealPlanServiceTest {
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
 
-    @Test
-    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenRecipeIdsAreEmpty() {
-        // Arrange
-        List<Long> externalRecipeIds = List.of();
-
+    @ParameterizedTest
+    @NullAndEmptySource
+    void addMealPlanToUser_ShouldThrowIllegalArgumentException_WhenRecipeIdsAreEmpty(List<Long> externalRecipeIds) {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> mealPlanService.addMealPlanToUser("test@email.com", "My meal plan", externalRecipeIds)
@@ -314,5 +312,97 @@ class MealPlanServiceTest {
         mealPlanService.addMealPlanToUser(email, "Week 55", ids);
 
         verify(spoonacularService).getBulkRecipesByIds(List.of(200L)); // only missing ID
+    }
+
+    // --- Update Meal Plan ---
+
+    @Test
+    void UpdateMealPlan_ShouldReturnUpdatedMealPlan_WhenValid() {
+        // Arrange
+        String email = "test@email.com";
+        Long mealPlanId = 1L;
+        String newPlanName = "Changed name";
+
+        MealPlan original = MealPlan.builder()
+                .id(mealPlanId)
+                .name("Original name")
+                .lastOpened(LocalDateTime.now())
+                .createdAt(LocalDateTime.now())
+                .meals(List.of())
+                .build();
+
+        MealPlan updatedMealPlan = MealPlan.builder()
+                .id(mealPlanId)
+                .name(newPlanName)
+                .lastOpened(original.getLastOpened())
+                .createdAt(original.getCreatedAt())
+                .meals(original.getMeals())
+                .build();
+
+        when(mealPlanRepository.findByIdAndUserEmail(mealPlanId, email))
+                .thenReturn(original);
+
+
+        // Act
+        mealPlanService.updateMealPlan(email, mealPlanId, newPlanName);
+
+        // Assert
+        verify(mealPlanRepository).save(email, updatedMealPlan);
+    }
+
+    @Test
+    void updateMealPlan_ShouldNotSave_WhenNameIsUnchanged() {
+        String email = "test@email.com";
+        Long mealPlanId = 1L;
+
+        MealPlan original = MealPlan.builder()
+                .id(mealPlanId)
+                .name("Same name")
+                .lastOpened(LocalDateTime.now())
+                .createdAt(LocalDateTime.now())
+                .meals(List.of())
+                .build();
+
+        when(mealPlanRepository.findByIdAndUserEmail(mealPlanId, email)).thenReturn(original);
+
+        mealPlanService.updateMealPlan(email, mealPlanId, "Same name");
+
+        verify(mealPlanRepository, never()).save(any(), any());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void updateMealPlan_ShouldThrowIllegalArgumentException_WhenEmailIsInvalid(String email) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.updateMealPlan(email, 1L, "New name")
+        );
+
+        verifyNoInteractions(mealPlanRepository, spoonacularService);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = {0, -1})
+    void updateMealPlan_ShouldThrowIllegalArgumentException_WhenMealPlanIdIsInvalid(Long mealPlanId) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.updateMealPlan("test@email.com", mealPlanId, "New name")
+        );
+
+        verifyNoInteractions(mealPlanRepository, spoonacularService);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void updateMealPlan_ShouldThrowIllegalArgumentException_WhenNewNameIsInvalid(String newName) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> mealPlanService.updateMealPlan("test@email.com", 1L, newName)
+        );
+
+        verifyNoInteractions(mealPlanRepository, spoonacularService);
     }
 }
