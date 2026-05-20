@@ -57,13 +57,5 @@ docker-job:
     - build-job
   script:
     - docker build -t foodieplanner-backend .
-    - docker stop foodieplanner-backend || true
-    - docker rm foodieplanner-backend || true
-    - >
-      docker run -d
-      --name foodieplanner-backend
-      --restart unless-stopped
-      -p 8080:8080
-      -e JWT_SECRET="$JWT_SECRET"
-      -e SPOONACULAR_API_KEY="$SPOONACULAR_API_KEY"
-      foodieplanner-backend
+    - docker compose down
+    - docker compose up -d
