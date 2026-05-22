@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
-public class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
+class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
 
     @Autowired
     private FavoriteRepository favoriteRepository;

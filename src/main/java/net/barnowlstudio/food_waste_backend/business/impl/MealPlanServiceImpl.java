@@ -6,7 +6,6 @@ import net.barnowlstudio.food_waste_backend.business.MealPlanService;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.domain.MealPlan;
-import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.MealPlanRepository;
 import net.barnowlstudio.food_waste_backend.persistence.RecipeRepository;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;

@@ -31,10 +31,6 @@ public class UserServiceImpl implements UserService {
         User existing = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() -> new UserNotFoundException(currentEmail));
 
-        if (newEmail == null || newEmail.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
-        }
-
         if (!existing.getEmail().equals(newEmail)
                 && userRepository.findByEmail(newEmail).isPresent()) {
             throw new DuplicateEmailException(newEmail);

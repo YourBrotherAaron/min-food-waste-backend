@@ -8,9 +8,6 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -128,6 +125,19 @@ class UserServiceTest {
     }
 
     @Test
+    void updateUser_ShouldKeepExistingEmail_WhenNewEmailIsNull() {
+        User existing = users.get(1L);
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.findByEmail(null)).thenReturn(Optional.empty());
+
+        userService.updateUser(existing.getEmail(), null, "updatedName");
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals(existing.getEmail(), captor.getValue().getEmail());
+    }
+
+    @Test
     void updateUser_ShouldKeepExistingName_WhenNewNameIsNull() {
         User existing = users.get(1L);
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
@@ -137,19 +147,6 @@ class UserServiceTest {
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
         assertEquals(existing.getName(), captor.getValue().getName());
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" "})
-    void updateUser_ShouldThrowIllegalArgumentException_WhenNewEmailIsInvalid(String newEmail) {
-        User existing = users.get(1L);
-        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> userService.updateUser(existing.getEmail(), newEmail, "name"));
-
-        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -170,8 +167,11 @@ class UserServiceTest {
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(otherUser.getEmail())).thenReturn(Optional.of(otherUser));
 
+        String existingEmail = existing.getEmail();
+        String otherEmail = otherUser.getEmail();
+
         assertThrows(DuplicateEmailException.class,
-                () -> userService.updateUser(existing.getEmail(), otherUser.getEmail(), "name"));
+                () -> userService.updateUser(existingEmail, otherEmail, "name"));
 
         verify(userRepository, never()).save(any());
     }
@@ -205,8 +205,10 @@ class UserServiceTest {
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(passwordEncoder.matches("wrongPassword", existing.getPassword())).thenReturn(false);
 
+        String existingEmail = existing.getEmail();
+
         assertThrows(IncorrectPasswordException.class,
-                () -> userService.changePassword(existing.getEmail(), "wrongPassword", "newPassword"));
+                () -> userService.changePassword(existingEmail, "wrongPassword", "newPassword"));
 
         verify(userRepository, never()).save(any());
     }

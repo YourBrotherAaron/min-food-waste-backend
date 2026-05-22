@@ -64,12 +64,14 @@ class UserRepositoryImplTest extends AbstractIntegrationTest {
                 .password("hashedpassword")
                 .build());
 
+        User userToSave = User.builder()
+                .email("taken@email.com")
+                .name("Second User")
+                .password("hashedpassword")
+                .build();
+
         assertThrows(DataIntegrityViolationException.class, () ->
-                userRepository.save(User.builder()
-                        .email("taken@email.com")
-                        .name("Second User")
-                        .password("hashedpassword")
-                        .build())
+                userRepository.save(userToSave)
         );
     }
 
