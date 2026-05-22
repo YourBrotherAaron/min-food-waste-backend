@@ -11,7 +11,6 @@ import net.barnowlstudio.food_waste_backend.persistence.entity.DetailedRecipeEnt
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserFavoriteRecipeEntity;
 import net.barnowlstudio.food_waste_backend.persistence.util.RecipeEntityResolver;
-import org.assertj.core.condition.AnyOf;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,8 +20,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @Transactional
@@ -228,7 +225,7 @@ public class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
         assertEquals(1, countBefore);
         assertEquals(0, favoriteRecipeDBRepository.count());
     }
-    
+
     @Test
     void removeFavorite_ShouldDoNothing_WhenFavoriteDoesNotExist() {
         // Act

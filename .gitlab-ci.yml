@@ -23,6 +23,12 @@ build-job:
 
 unit-test-job:
   stage: test
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    TESTCONTAINERS_RYUK_DISABLED: "true"
   dependencies: []
   script:
     - ./gradlew test jacocoTestReport
