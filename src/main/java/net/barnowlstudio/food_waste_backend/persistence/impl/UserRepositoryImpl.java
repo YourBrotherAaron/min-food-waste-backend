@@ -1,7 +1,6 @@
 package net.barnowlstudio.food_waste_backend.persistence.impl;
 
 import lombok.RequiredArgsConstructor;
-import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.mapper.UserMapper;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
