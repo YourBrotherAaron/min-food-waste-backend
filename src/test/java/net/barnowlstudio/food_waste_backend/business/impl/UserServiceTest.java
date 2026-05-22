@@ -8,6 +8,9 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -69,15 +72,11 @@ class UserServiceTest {
         verify(userRepository).findByEmail(existing.getEmail());
     }
 
-    @Test
-    void getUserByEmail_ShouldThrowIllegalArgumentException_WhenEmailIsBlank() {
-        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(""));
-        verify(userRepository, never()).findByEmail(anyString());
-    }
-
-    @Test
-    void getUserByEmail_ShouldThrowIllegalArgumentException_WhenEmailIsWhitespace() {
-        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail("   "));
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void etUserByEmail_ShouldThrowIllegalArgumentException_WhenEmailIsNullOrEmpty(String email) {
+        assertThrows(IllegalArgumentException.class, () -> userService.getUserByEmail(email));
         verify(userRepository, never()).findByEmail(anyString());
     }
 
