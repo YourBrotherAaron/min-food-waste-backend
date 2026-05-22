@@ -23,11 +23,8 @@ build-job:
 
 unit-test-job:
   stage: test
-  services:
-    - docker:dind
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: unix:///var/run/docker.sock
     TESTCONTAINERS_RYUK_DISABLED: "true"
   dependencies: []
   script:
