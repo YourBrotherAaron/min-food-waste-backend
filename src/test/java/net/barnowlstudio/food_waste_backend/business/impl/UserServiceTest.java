@@ -8,6 +8,9 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -122,6 +125,31 @@ class UserServiceTest {
         assertEquals(newEmail, captor.getValue().getEmail());
         assertEquals("updatedName", captor.getValue().getName());
         assertEquals(existing.getPassword(), captor.getValue().getPassword());
+    }
+
+    @Test
+    void updateUser_ShouldKeepExistingName_WhenNewNameIsNull() {
+        User existing = users.get(1L);
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+
+        userService.updateUser(existing.getEmail(), existing.getEmail(), null);
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals(existing.getName(), captor.getValue().getName());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" "})
+    void updateUser_ShouldThrowIllegalArgumentException_WhenNewEmailIsInvalid(String newEmail) {
+        User existing = users.get(1L);
+        when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> userService.updateUser(existing.getEmail(), newEmail, "name"));
+
+        verify(userRepository, never()).save(any());
     }
 
     @Test
