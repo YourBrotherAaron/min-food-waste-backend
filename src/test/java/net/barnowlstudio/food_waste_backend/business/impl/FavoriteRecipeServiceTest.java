@@ -16,6 +16,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -69,6 +72,7 @@ class FavoriteRecipeServiceTest {
         Long externalId = 1L;
         DetailedRecipe cached = DetailedRecipe.builder().externalId(externalId).title("Pasta").build();
 
+        when(favoriteRepository.isFavorited(email, externalId)).thenReturn(false);
         when(recipeRepository.findByExternalRecipeId(externalId)).thenReturn(cached);
         when(favoriteRepository.addFavorite(email, cached)).thenReturn(cached);
 
@@ -84,6 +88,7 @@ class FavoriteRecipeServiceTest {
         Long externalId = 1L;
         DetailedRecipe fetched = DetailedRecipe.builder().externalId(externalId).title("Pasta").build();
 
+        when(favoriteRepository.isFavorited(email, externalId)).thenReturn(false);
         when(recipeRepository.findByExternalRecipeId(externalId)).thenReturn(null);
         when(spoonacularService.getBulkRecipesByIds(List.of(externalId))).thenReturn(List.of(fetched));
         when(favoriteRepository.addFavorite(email, fetched)).thenReturn(fetched);
@@ -92,6 +97,21 @@ class FavoriteRecipeServiceTest {
 
         assertEquals(fetched, result);
         verify(spoonacularService).getBulkRecipesByIds(List.of(externalId));
+    }
+
+    @Test
+    void addFavorite_ShouldThrowConflict_WhenRecipeAlreadyFavorited() {
+        String email = "test@email.com";
+        Long externalId = 1L;
+
+        when(favoriteRepository.isFavorited(email, externalId)).thenReturn(true);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> favoriteRecipeService.addFavorite(email, externalId));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(favoriteRepository, never()).addFavorite(any(), any());
+        verifyNoInteractions(recipeRepository, spoonacularService);
     }
 
     @ParameterizedTest
@@ -117,10 +137,26 @@ class FavoriteRecipeServiceTest {
         String email = "test@email.com";
         Long externalId = 1L;
 
+        when(favoriteRepository.isFavorited(email, externalId)).thenReturn(true);
+
         favoriteRecipeService.removeFavorite(email, externalId);
 
         verify(favoriteRepository).removeFavorite(email, externalId);
         verifyNoInteractions(spoonacularService, recipeRepository);
+    }
+
+    @Test
+    void removeFavorite_ShouldThrowNotFound_WhenFavoriteDoesNotExist() {
+        String email = "test@email.com";
+        Long externalId = 1L;
+
+        when(favoriteRepository.isFavorited(email, externalId)).thenReturn(false);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> favoriteRecipeService.removeFavorite(email, externalId));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(favoriteRepository, never()).removeFavorite(any(), any());
     }
 
     @ParameterizedTest

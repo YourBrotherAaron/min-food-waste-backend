@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface FavoriteRecipeDBRepository extends JpaRepository<UserFavoriteRecipeEntity, Long> {
 
-    List<UserFavoriteRecipeEntity> findByUser_Id(Long userId);
+    List<UserFavoriteRecipeEntity> findByUser_Email(String email);
 
-    boolean existsByUser_IdAndRecipe_ExternalRecipeId(Long userId, Long externalRecipeId);
+    boolean existsByUser_EmailAndRecipe_ExternalRecipeId(String email, Long externalRecipeId);
 
-    void deleteByUser_IdAndRecipe_ExternalRecipeId(Long userId, Long externalRecipeId);
+    void deleteByUser_EmailAndRecipe_ExternalRecipeId(String email, Long externalRecipeId);
 }

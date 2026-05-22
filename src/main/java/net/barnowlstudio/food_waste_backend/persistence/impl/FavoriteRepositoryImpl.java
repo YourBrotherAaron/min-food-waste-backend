@@ -11,10 +11,8 @@ import net.barnowlstudio.food_waste_backend.persistence.database.IngredientDBRep
 import net.barnowlstudio.food_waste_backend.persistence.database.RecipeDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -34,13 +32,16 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
     @Override
     @Transactional(readOnly = true)
     public List<DetailedRecipe> getFavorites(String email) {
-        UserEntity founduser = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
-
-        return favoriteRecipeDBRepository.findByUser_Id(founduser.getId())
+        return favoriteRecipeDBRepository.findByUser_Email(email)
                 .stream()
                 .map(favorite -> mealPlanEntityMapper.toDomain(favorite.getRecipe()))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isFavorited(String email, Long externalRecipeId) {
+        return favoriteRecipeDBRepository.existsByUser_EmailAndRecipe_ExternalRecipeId(email, externalRecipeId);
     }
 
     @Override
@@ -50,13 +51,6 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
                 .orElseThrow(() -> new UserNotFoundException(email));
 
         DetailedRecipeEntity recipeEntity = findOrCreateDetailedRecipeEntity(recipe);
-
-        boolean alreadyFavorited = favoriteRecipeDBRepository
-                .existsByUser_IdAndRecipe_ExternalRecipeId(foundUser.getId(), recipe.getExternalId());
-
-        if (alreadyFavorited) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Recipe already favorited");
-        }
 
         favoriteRecipeDBRepository.save(
                 UserFavoriteRecipeEntity.builder()
@@ -72,17 +66,7 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
     @Override
     @Transactional
     public void removeFavorite(String email, Long externalRecipeId) {
-        UserEntity user = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
-
-        boolean exists = favoriteRecipeDBRepository
-                .existsByUser_IdAndRecipe_ExternalRecipeId(user.getId(), externalRecipeId);
-
-        if (!exists) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Favorite not found");
-        }
-
-        favoriteRecipeDBRepository.deleteByUser_IdAndRecipe_ExternalRecipeId(user.getId(), externalRecipeId);
+        favoriteRecipeDBRepository.deleteByUser_EmailAndRecipe_ExternalRecipeId(email, externalRecipeId);
     }
 
     private DetailedRecipeEntity findOrCreateDetailedRecipeEntity(DetailedRecipe recipe) {

@@ -6,7 +6,9 @@ import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.persistence.FavoriteRepository;
 import net.barnowlstudio.food_waste_backend.persistence.RecipeRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -36,6 +38,10 @@ public class FavoriteRecipeServiceImpl implements FavoriteRecipeService {
             throw new IllegalArgumentException("External recipe id has to be a valid number");
         }
 
+        if (favoriteRepository.isFavorited(email, externalRecipeId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Recipe already favorited");
+        }
+
         DetailedRecipe recipe = recipeRepository.findByExternalRecipeId(externalRecipeId);
 
         if (recipe == null) {
@@ -52,6 +58,10 @@ public class FavoriteRecipeServiceImpl implements FavoriteRecipeService {
         }
         if (externalRecipeId == null || externalRecipeId < 1) {
             throw new IllegalArgumentException("External recipe id has to be a valid number");
+        }
+
+        if (!favoriteRepository.isFavorited(email, externalRecipeId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Favorite not found");
         }
 
         favoriteRepository.removeFavorite(email, externalRecipeId);
