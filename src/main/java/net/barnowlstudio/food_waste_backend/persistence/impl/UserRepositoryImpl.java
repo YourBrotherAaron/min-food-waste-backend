@@ -27,25 +27,6 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public User update(String currentEmail, String newEmail, String newName, String newPassword) {
-        UserEntity existing = userDBRepository.findByEmail(currentEmail)
-                .orElseThrow(() -> new UserNotFoundException(currentEmail));
-
-        if (newEmail!= null) {
-            existing.setEmail(newEmail);
-        }
-        if (newName != null) {
-            existing.setName(newName);
-        }
-        if (newPassword != null) {
-            existing.setPassword(newPassword);
-        }
-
-        UserEntity updated = userDBRepository.save(existing);
-        return userMapper.entityToDomain(updated);
-    }
-
-    @Override
     public Optional<User> findByEmail(String email) {
         return userDBRepository.findByEmail(email)
                 .map(userMapper::entityToDomain);

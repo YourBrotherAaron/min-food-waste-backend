@@ -28,28 +28,40 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateUser(String currentEmail, String newEmail, String newName) {
-        // Makes sure user exists (Current email)
         User existing = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() -> new UserNotFoundException(currentEmail));
 
-        // Makes sure user isn't trying to change email to an existing user's email
-        if (!existing.getEmail().equals(newEmail)
+        if (newEmail != null && !existing.getEmail().equals(newEmail)
                 && userRepository.findByEmail(newEmail).isPresent()) {
             throw new DuplicateEmailException(newEmail);
         }
 
-        userRepository.update(existing.getEmail(), newEmail, newName, null);
+        User updated = User.builder()
+                .id(existing.getId())
+                .email(newEmail != null ? newEmail : existing.getEmail())
+                .name(newName != null ? newName : existing.getName())
+                .password(existing.getPassword())
+                .build();
+
+        userRepository.save(updated);
     }
 
     @Override
-    public void changePassword(String userEmail, String currentPassword ,String newPassword) {
+    public void changePassword(String userEmail, String currentPassword, String newPassword) {
         User existing = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new UserNotFoundException(userEmail));
 
-        if (!passwordEncoder.matches(currentPassword, existing.getPassword())){
+        if (!passwordEncoder.matches(currentPassword, existing.getPassword())) {
             throw new IncorrectPasswordException();
         }
 
-        userRepository.update(userEmail, null, null, passwordEncoder.encode(newPassword));
+        User updated = User.builder()
+                .id(existing.getId())
+                .email(existing.getEmail())
+                .name(existing.getName())
+                .password(passwordEncoder.encode(newPassword))
+                .build();
+
+        userRepository.save(updated);
     }
 }
