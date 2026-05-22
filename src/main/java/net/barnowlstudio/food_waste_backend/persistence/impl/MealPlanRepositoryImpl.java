@@ -29,35 +29,9 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     private final MealPlanEntityMapper mealPlanEntityMapper;
 
     @Override
-    @Transactional
-    public MealPlan save(String email, MealPlan mealPlan) {
-        UserEntity foundUser = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
-
-        MealPlanEntity response = mealPlanDBRepository.save(MealPlanEntity.builder()
-                .id(mealPlan.getId())
-                .name(mealPlan.getName())
-                .lastOpened(mealPlan.getLastOpened())
-                .createdAt(mealPlan.getCreatedAt())
-                .user(foundUser)
-                .recipes(
-                        mealPlan.getMeals()
-                                .stream()
-                                .map(this::findOrCreateDetailedRecipeEntity)
-                                .toList()
-                )
-                .build());
-
-        return mealPlanEntityMapper.toDomain(response);
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public List<MealPlan> getUserMealPlans(String email) {
-        UserEntity foundUser = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
-
-        return mealPlanDBRepository.findByUser_Id(foundUser.getId())
+        return mealPlanDBRepository.findByUser_Email(email)
                 .stream()
                 .map(mealPlanEntityMapper::toDomain)
                 .toList();
@@ -66,17 +40,21 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
     @Override
     @Transactional(readOnly = true)
     public MealPlan findByIdAndUserEmail(Long mealPlanId, String userEmail) {
-        UserEntity foundUser = userDBRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException(userEmail));
+        return mealPlanDBRepository.findByIdAndUser_Email(mealPlanId, userEmail)
+                .map(mealPlanEntityMapper::toDomain)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Meal plan not found"));
+    }
 
-        MealPlanEntity retrievedMealPlan = mealPlanDBRepository
-                .findByIdAndUserId(mealPlanId, foundUser.getId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Meal plan not found"
-                ));
+    @Override
+    @Transactional
+    public MealPlan save(String email, MealPlan mealPlan) {
+        MealPlanEntity existing = mealPlanDBRepository.findByIdAndUser_Email(mealPlan.getId(), email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Meal plan not found"));
 
-        return mealPlanEntityMapper.toDomain(retrievedMealPlan);
+        existing.setName(mealPlan.getName());
+        existing.setLastOpened(mealPlan.getLastOpened());
+
+        return mealPlanEntityMapper.toDomain(mealPlanDBRepository.save(existing));
     }
 
     @Override

@@ -8,6 +8,7 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -98,7 +99,12 @@ class UserServiceTest {
 
         userService.updateUser(existing.getEmail(), existing.getEmail(), "updatedName");
 
-        verify(userRepository).update(existing.getEmail(), existing.getEmail(), "updatedName", null);
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals(existing.getId(), captor.getValue().getId());
+        assertEquals(existing.getEmail(), captor.getValue().getEmail());
+        assertEquals("updatedName", captor.getValue().getName());
+        assertEquals(existing.getPassword(), captor.getValue().getPassword());
     }
 
     @Test
@@ -110,7 +116,12 @@ class UserServiceTest {
 
         userService.updateUser(existing.getEmail(), newEmail, "updatedName");
 
-        verify(userRepository).update(existing.getEmail(), newEmail, "updatedName", null);
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals(existing.getId(), captor.getValue().getId());
+        assertEquals(newEmail, captor.getValue().getEmail());
+        assertEquals("updatedName", captor.getValue().getName());
+        assertEquals(existing.getPassword(), captor.getValue().getPassword());
     }
 
     @Test
@@ -121,23 +132,20 @@ class UserServiceTest {
         assertThrows(UserNotFoundException.class,
                 () -> userService.updateUser(invalidEmail, "new@email.com", "name"));
 
-        verify(userRepository, never()).update(anyString(), anyString(), anyString(), any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test
     void updateUser_ShouldThrowDuplicateEmailException_WhenNewEmailIsTaken() {
-        //Arrange
         User existing = users.get(1L);
         User otherUser = users.get(2L);
-        String existingEmail = existing.getEmail();
-        String otherEmail = otherUser.getEmail();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(otherUser.getEmail())).thenReturn(Optional.of(otherUser));
 
         assertThrows(DuplicateEmailException.class,
-                () -> userService.updateUser(existingEmail, otherEmail, "name"));
+                () -> userService.updateUser(existing.getEmail(), otherUser.getEmail(), "name"));
 
-        verify(userRepository, never()).update(anyString(), anyString(), anyString(), any());
+        verify(userRepository, never()).save(any());
     }
 
     // --- CHANGE PASSWORD ---
@@ -155,20 +163,24 @@ class UserServiceTest {
 
         userService.changePassword(existing.getEmail(), rawCurrentPassword, rawNewPassword);
 
-        verify(userRepository).update(existing.getEmail(), null, null, encodedNewPassword);
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals(existing.getId(), captor.getValue().getId());
+        assertEquals(existing.getEmail(), captor.getValue().getEmail());
+        assertEquals(existing.getName(), captor.getValue().getName());
+        assertEquals(encodedNewPassword, captor.getValue().getPassword());
     }
 
     @Test
     void changePassword_ShouldThrowIncorrectPasswordException_WhenCurrentPasswordIsWrong() {
         User existing = users.get(1L);
-        String existingEmail = existing.getEmail();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(passwordEncoder.matches("wrongPassword", existing.getPassword())).thenReturn(false);
 
         assertThrows(IncorrectPasswordException.class,
-                () -> userService.changePassword(existingEmail, "wrongPassword", "newPassword"));
+                () -> userService.changePassword(existing.getEmail(), "wrongPassword", "newPassword"));
 
-        verify(userRepository, never()).update(anyString(), any(), any(), any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -179,6 +191,6 @@ class UserServiceTest {
         assertThrows(UserNotFoundException.class,
                 () -> userService.changePassword(invalidEmail, "currentPassword", "newPassword"));
 
-        verify(userRepository, never()).update(anyString(), any(), any(), any());
+        verify(userRepository, never()).save(any());
     }
 }

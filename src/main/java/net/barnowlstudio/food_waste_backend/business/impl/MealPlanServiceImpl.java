@@ -31,10 +31,10 @@ public class MealPlanServiceImpl implements MealPlanService {
             throw new IllegalArgumentException("Email cannot be blank");
         }
 
-        User existing = userRepository.findByEmail(email)
+        userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException(email));
 
-        return mealPlanRepository.getUserMealPlans(existing.getEmail());
+        return mealPlanRepository.getUserMealPlans(email);
     }
 
     @Override
