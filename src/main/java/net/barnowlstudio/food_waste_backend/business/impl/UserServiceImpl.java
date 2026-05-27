@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
+import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.User;
+import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
 
     @Override
     public User getUserByEmail(String email) {
@@ -27,7 +30,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser(String currentEmail, String newEmail, String newName) {
+    public AuthResponse updateUser(String currentEmail, String newEmail, String newName) {
         User existing = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() -> new UserNotFoundException(currentEmail));
 
@@ -43,7 +46,8 @@ public class UserServiceImpl implements UserService {
                 .password(existing.getPassword())
                 .build();
 
-        userRepository.save(updated);
+        User saved = userRepository.save(updated);
+        return authService.generateAuthResponse(saved);
     }
 
     @Override

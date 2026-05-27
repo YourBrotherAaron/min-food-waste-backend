@@ -35,18 +35,7 @@ public class AuthServiceImpl implements AuthService {
 
         User saved = userRepository.save(toSave);
 
-        String token = jwtService.generateToken(
-                new UserPrincipal(
-                        saved
-                )
-        );
-
-        return AuthResponse.builder()
-                .id(saved.getId())
-                .name(saved.getName())
-                .email(saved.getEmail())
-                .token(token)
-                .build();
+        return generateAuthResponse(saved);
     }
 
     @Override
@@ -65,13 +54,17 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userDetails.getUser();
 
-        String token = jwtService.generateToken(userDetails);
+        return generateAuthResponse(user);
+    }
+
+    @Override
+    public AuthResponse generateAuthResponse(User user) {
+        String token = jwtService.generateToken(new UserPrincipal(user));
 
         return AuthResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
-                .token(token)
-                .build();
+                .token(token).build();
     }
 }

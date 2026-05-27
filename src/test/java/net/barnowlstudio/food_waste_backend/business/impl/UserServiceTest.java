@@ -3,7 +3,9 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
+import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.domain.User;
+import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,9 @@ class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private AuthService authService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -94,9 +99,12 @@ class UserServiceTest {
     @Test
     void updateUser_ShouldUpdateSuccessfully_WhenEmailIsUnchanged() {
         User existing = users.get(1L);
+        AuthResponse expectedResponse = AuthResponse.builder().id(existing.getId()).email(existing.getEmail()).name("updatedName").token("token").build();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authService.generateAuthResponse(any())).thenReturn(expectedResponse);
 
-        userService.updateUser(existing.getEmail(), existing.getEmail(), "updatedName");
+        AuthResponse response = userService.updateUser(existing.getEmail(), existing.getEmail(), "updatedName");
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -104,16 +112,20 @@ class UserServiceTest {
         assertEquals(existing.getEmail(), captor.getValue().getEmail());
         assertEquals("updatedName", captor.getValue().getName());
         assertEquals(existing.getPassword(), captor.getValue().getPassword());
+        assertEquals(expectedResponse, response);
     }
 
     @Test
     void updateUser_ShouldUpdateSuccessfully_WhenEmailIsChangedAndNotTaken() {
         User existing = users.get(1L);
         String newEmail = "new@email.com";
+        AuthResponse expectedResponse = AuthResponse.builder().id(existing.getId()).email(newEmail).name("updatedName").token("newtoken").build();
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authService.generateAuthResponse(any())).thenReturn(expectedResponse);
 
-        userService.updateUser(existing.getEmail(), newEmail, "updatedName");
+        AuthResponse response = userService.updateUser(existing.getEmail(), newEmail, "updatedName");
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -121,6 +133,7 @@ class UserServiceTest {
         assertEquals(newEmail, captor.getValue().getEmail());
         assertEquals("updatedName", captor.getValue().getName());
         assertEquals(existing.getPassword(), captor.getValue().getPassword());
+        assertEquals(expectedResponse, response);
     }
 
     @Test
@@ -128,6 +141,8 @@ class UserServiceTest {
         User existing = users.get(1L);
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
         when(userRepository.findByEmail(null)).thenReturn(Optional.empty());
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authService.generateAuthResponse(any())).thenReturn(AuthResponse.builder().build());
 
         userService.updateUser(existing.getEmail(), null, "updatedName");
 
@@ -140,6 +155,8 @@ class UserServiceTest {
     void updateUser_ShouldKeepExistingName_WhenNewNameIsNull() {
         User existing = users.get(1L);
         when(userRepository.findByEmail(existing.getEmail())).thenReturn(Optional.of(existing));
+        when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authService.generateAuthResponse(any())).thenReturn(AuthResponse.builder().build());
 
         userService.updateUser(existing.getEmail(), existing.getEmail(), null);
 
