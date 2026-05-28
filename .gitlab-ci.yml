@@ -75,6 +75,6 @@ publish-job:
     - build-job
   script:
     - docker build -t foodieplanner-backend:latest .
-    - cd ~/backend && docker compose up -d --force-recreate
+    - cd /home/ubuntu/backend && docker compose up -d --force-recreate
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
