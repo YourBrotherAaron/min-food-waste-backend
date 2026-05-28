@@ -72,6 +72,6 @@ public class RecipeEntityResolver {
     }
 
     private String normalizeIngredientName(String name) {
-        return name == null ? null : name.trim().toLowerCase();
+        return name.trim().toLowerCase();
     }
 }
