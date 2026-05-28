@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: foodieplanner-postgres
+    environment:
+      POSTGRES_DB: foodwaste
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - foodieplanner-network
+
+  backend:
+    image: foodieplanner-backend
+    container_name: foodieplanner-backend
+    ports:
+      - "8080:8080"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SPOONACULAR_API_KEY: ${SPOONACULAR_API_KEY}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://foodieplanner-postgres:5432/foodwaste
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - postgres
+    networks:
+      - foodieplanner-network
+
+networks:
+  foodieplanner-network:
+    name: foodieplanner-network
+
+volumes:
+  postgres_data:

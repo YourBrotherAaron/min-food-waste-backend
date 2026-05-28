@@ -1,0 +1,43 @@
+package net.barnowlstudio.food_waste_backend.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import net.barnowlstudio.food_waste_backend.business.AuthService;
+import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
+import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Validated
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+public class AuthController {
+    private final AuthService authService;
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody CreateUserRequest request){
+        AuthResponse response = authService.register(
+                        request.getEmail(),
+                        request.getName(),
+                        request.getPassword()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+
+        AuthResponse response = authService.login(
+                request.getEmail(), request.getPassword()
+        );
+
+        return  ResponseEntity.ok(response);
+    }
+}

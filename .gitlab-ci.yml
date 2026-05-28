@@ -1,23 +1,80 @@
 image: eclipse-temurin:21-jdk-alpine
 
+variables:
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+
 before_script:
   - chmod +x gradlew
 
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - build
   - test
+  - sonar
+  - deploy
+  - publish
 
-build-job:       # This job runs in the build stage, which runs first.
+build-job:
   stage: build
+  script:
+    - ./gradlew clean bootJar
   artifacts:
     paths:
-      - "build/"
-  script:
-    - ./gradlew assemble
+      - build/libs/app.jar
+    expire_in: 1 hour
 
-unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+unit-test-job:
+  stage: test
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+    TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+  dependencies: []
+  script:
+    - ./gradlew test jacocoTestReport
+  artifacts:
+    when: always
+    paths:
+      - build/classes/
+      - build/reports/jacoco/test/jacocoTestReport.xml
+    reports:
+      junit: build/test-results/test/*.xml
+
+sonar-job:
+  stage: sonar
+  dependencies:
+    - unit-test-job
+  script:
+    - |
+      if echo "$CI_RUNNER_TAGS" | grep -qi "pc"; then
+        ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_PC
+      else
+        ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_LAPTOP
+      fi
+  allow_failure: true
+  rules:
+    - when: always
+
+docker-job:
+  stage: deploy
+  image: docker:latest
+  before_script: []
   dependencies:
     - build-job
   script:
-    - ./gradlew test -x compileJava
+    - docker build -t foodieplanner-backend .
+    - docker compose down
+    - docker compose up -d
+
+publish-job:
+  stage: publish
+  tags:
+    - vm-runner
+  before_script: []
+  dependencies:
+    - build-job
+  script:
+    - docker build -t foodieplanner-backend:latest .
+    - cd ~/backend && docker compose up -d --force-recreate
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

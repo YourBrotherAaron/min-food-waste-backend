@@ -1,8 +1,11 @@
 ### Api keys ###
-src/main/resources/application-local.properties
+.env
 
 ### Repomix files ###
 **/repomix-output.xml
+
+### Claude files ###
+.claude
 
 HELP.md
 .gradle

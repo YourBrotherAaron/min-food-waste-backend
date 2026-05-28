@@ -1,0 +1,33 @@
+package net.barnowlstudio.food_waste_backend.persistence.impl;
+
+import lombok.RequiredArgsConstructor;
+import net.barnowlstudio.food_waste_backend.domain.User;
+import net.barnowlstudio.food_waste_backend.mapper.UserMapper;
+import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
+import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepository;
+import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class UserRepositoryImpl implements UserRepository {
+    private final UserDBRepository userDBRepository;
+    private final UserMapper userMapper;
+
+    @Override
+    public User save(User user) {
+        UserEntity userToSave = userMapper.domainToEntity(user);
+
+        UserEntity savedUser = userDBRepository.save(userToSave);
+
+        return userMapper.entityToDomain(savedUser);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userDBRepository.findByEmail(email)
+                .map(userMapper::entityToDomain);
+    }
+}
