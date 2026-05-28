@@ -56,11 +56,13 @@ sonar-job:
 
 docker-job:
   stage: deploy
-  image: docker:latest
+  tags:
+    - vm-runner
   before_script: []
   dependencies:
     - build-job
   script:
-    - docker build -t foodieplanner-backend .
-    - docker compose down
-    - docker compose up -d
+    - docker build -t foodieplanner-backend:latest .
+    - cd ~/backend && docker compose up -d --force-recreate
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
