@@ -119,8 +119,10 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .user(owner)
                 .build());
 
+        Long savedId = saved.getId();
+
         assertThrows(ResponseStatusException.class,
-                () -> mealPlanRepository.findByIdAndUserEmail(saved.getId(), "other@email.com"));
+                () -> mealPlanRepository.findByIdAndUserEmail(savedId, "other@email.com"));
     }
 
     // --- SAVE (UPDATE) ---
