@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
-public class RecipeRepositoryImplTest extends AbstractIntegrationTest {
+class RecipeRepositoryImplTest extends AbstractIntegrationTest {
 
     @Autowired
     private RecipeRepository recipeRepository;
