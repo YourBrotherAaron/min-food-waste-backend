@@ -12,6 +12,7 @@ stages:
   - test
   - sonar
   - deploy
+  - publish
 
 build-job:
   stage: build
@@ -54,8 +55,18 @@ sonar-job:
   rules:
     - when: always
 
-docker-job:
+deploy-job:
   stage: deploy
+  before_script: []
+  dependencies:
+    - build-job
+  script:
+    - docker build -t foodieplanner-backend:latest .
+    - docker compose down || true
+    - docker compose up -d
+
+publish-job:
+  stage: publish
   tags:
     - vm-runner
   before_script: []
