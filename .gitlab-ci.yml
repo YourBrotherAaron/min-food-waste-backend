@@ -55,14 +55,15 @@ sonar-job:
   rules:
     - when: always
 
-deploy-job:
+docker-job:
   stage: deploy
+  image: docker:latest
   before_script: []
   dependencies:
     - build-job
   script:
-    - docker build -t foodieplanner-backend:latest .
-    - docker compose down || true
+    - docker build -t foodieplanner-backend .
+    - docker compose down
     - docker compose up -d
 
 publish-job:
