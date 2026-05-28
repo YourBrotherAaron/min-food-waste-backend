@@ -12,7 +12,7 @@ services:
       - foodieplanner-network
 
   backend:
-    image: foodieplanner-backend
+    image: foodieplanner-backend:latest
     container_name: foodieplanner-backend
     ports:
       - "8080:8080"
