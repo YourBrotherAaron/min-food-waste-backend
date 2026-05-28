@@ -20,6 +20,7 @@ build-job:
   artifacts:
     paths:
       - build/libs/app.jar
+    expire_in: 1 hour
 
 unit-test-job:
   stage: test
