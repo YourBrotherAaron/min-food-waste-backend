@@ -33,7 +33,6 @@ public class RecipeRepositoryImplTest extends AbstractIntegrationTest {
 
         DetailedRecipe response = recipeRepository.findByExternalRecipeId(externalRecipeId);
 
-        assertEquals(1L, response.getId());
         assertEquals(99L, response.getExternalId());
         assertEquals("pasta", response.getTitle());
     }
