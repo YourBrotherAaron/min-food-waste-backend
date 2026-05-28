@@ -29,6 +29,7 @@ services:
 
 networks:
   foodieplanner-network:
+    name: foodieplanner-network
 
 volumes:
   postgres_data:
