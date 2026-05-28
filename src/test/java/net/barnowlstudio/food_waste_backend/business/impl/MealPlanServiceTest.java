@@ -45,8 +45,6 @@ class MealPlanServiceTest {
     @InjectMocks
     private MealPlanServiceImpl mealPlanService;
 
-    // --- GET USER MEAL PLANS ---
-
     @Test
     void getUserMealPlans_ShouldReturnListOfMealPlans_WhenUserExists() {
         String email = "real@email.com";
@@ -96,8 +94,6 @@ class MealPlanServiceTest {
         verify(userRepository).findByEmail(email);
         verifyNoInteractions(mealPlanRepository, spoonacularService);
     }
-
-    // --- GET USER MEAL PLAN BY ID ---
 
     @Test
     void getUserMealPlanById_ShouldReturnMealPlan_WhenEmailAndIdAreValid() {
@@ -171,8 +167,6 @@ class MealPlanServiceTest {
 
         verifyNoInteractions(userRepository, mealPlanRepository, spoonacularService);
     }
-
-    // --- ADD MEAL PLAN TO USER ---
 
     @Test
     void addMealPlanToUser_ShouldSaveMealPlan_WhenInputIsValid() {
@@ -313,8 +307,6 @@ class MealPlanServiceTest {
 
         verify(spoonacularService).getBulkRecipesByIds(List.of(200L)); // only missing ID
     }
-
-    // --- Update Meal Plan ---
 
     @Test
     void UpdateMealPlan_ShouldReturnUpdatedMealPlan_WhenValid() {

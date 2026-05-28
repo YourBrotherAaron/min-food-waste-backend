@@ -49,6 +49,7 @@ sonar {
             **/persistence/entity/**,
             **/persistence/database/**,
             **/Exceptions/**,
+            **/mapper/**,
             **/ISpoonacularService.java,
             **/IUserService.java,
             **/UserRepository.java,

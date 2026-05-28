@@ -38,8 +38,6 @@ class FavoriteRecipeServiceTest {
     @InjectMocks
     private FavoriteRecipeServiceImpl favoriteRecipeService;
 
-    // --- GET FAVORITES ---
-
     @Test
     void getFavorites_ShouldReturnList_WhenEmailIsValid() {
         String email = "test@email.com";
@@ -64,8 +62,6 @@ class FavoriteRecipeServiceTest {
         verifyNoInteractions(favoriteRepository, spoonacularService, recipeRepository);
     }
 
-    // --- ADD FAVORITE ---
-
     @Test
     void addFavorite_ShouldUseCachedRecipe_WhenRecipeExistsLocally() {
         String email = "test@email.com";
@@ -79,7 +75,7 @@ class FavoriteRecipeServiceTest {
         DetailedRecipe result = favoriteRecipeService.addFavorite(email, externalId);
 
         assertEquals(cached, result);
-        verifyNoInteractions(spoonacularService); // key: Spoonacular not called
+        verifyNoInteractions(spoonacularService);
     }
 
     @Test
@@ -129,8 +125,6 @@ class FavoriteRecipeServiceTest {
         assertThrows(IllegalArgumentException.class, () -> favoriteRecipeService.addFavorite("test@email.com", externalId));
         verifyNoInteractions(favoriteRepository, spoonacularService, recipeRepository);
     }
-
-    // --- REMOVE FAVORITE ---
 
     @Test
     void removeFavorite_ShouldDelegateToRepository_WhenInputIsValid() {

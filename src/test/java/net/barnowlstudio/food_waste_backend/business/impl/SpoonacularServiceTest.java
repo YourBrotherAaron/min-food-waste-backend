@@ -45,8 +45,6 @@ class SpoonacularServiceTest {
         ReflectionTestUtils.setField(spoonacularService, "pageSize", 30);
     }
 
-    // --- GET RECIPES ---
-
     @Test
     void getRecipes_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {
         // Arrange
@@ -168,8 +166,6 @@ class SpoonacularServiceTest {
         verifyNoInteractions(spoonacularRecipeMapper);
     }
 
-    // --- GET RECIPE BY ID ---
-
     @Test
     void getRecipeById_ShouldReturnRecipe_WhenRecipeExists() {
         // Arrange
@@ -255,8 +251,6 @@ class SpoonacularServiceTest {
 
         verifyNoInteractions(spoonacularRecipeMapper);
     }
-
-    // --- GET BULK RECIPES BY IDS ---
 
     @Test
     void getBulkRecipesByIds_ShouldReturnDetailedRecipes_WhenRecipesExist() {
@@ -414,8 +408,6 @@ class SpoonacularServiceTest {
         assertEquals(NOT_FOUND, exception.getStatusCode());
         verifyNoInteractions(spoonacularRecipeMapper);
     }
-
-    // --- GET RECIPES BY NAME ---
 
     @Test
     void getRecipesByName_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {

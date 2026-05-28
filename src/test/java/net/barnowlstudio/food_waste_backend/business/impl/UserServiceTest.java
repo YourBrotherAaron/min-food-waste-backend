@@ -61,8 +61,6 @@ class UserServiceTest {
         ));
     }
 
-    // --- GET USER ---
-
     @Test
     void getUserByEmail_ShouldReturnUser_WithAllFields() {
         User existing = users.get(1L);
@@ -93,8 +91,6 @@ class UserServiceTest {
         assertThrows(UserNotFoundException.class, () -> userService.getUserByEmail(invalidEmail));
         verify(userRepository).findByEmail(invalidEmail);
     }
-
-    // --- UPDATE USER ---
 
     @Test
     void updateUser_ShouldUpdateSuccessfully_WhenEmailIsUnchanged() {
@@ -191,8 +187,6 @@ class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
-
-    // --- CHANGE PASSWORD ---
 
     @Test
     void changePassword_ShouldUpdateSuccessfully_WhenCurrentPasswordIsCorrect() {

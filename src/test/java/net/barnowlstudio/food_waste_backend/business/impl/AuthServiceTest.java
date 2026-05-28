@@ -63,8 +63,6 @@ class AuthServiceTest {
         ));
     }
 
-    // --- REGISTER ---
-
     @Test
     void register_ShouldReturnAuthResponse_WithAllFields() {
         // Arrange
@@ -118,8 +116,6 @@ class AuthServiceTest {
         verify(userRepository, never()).save(any(User.class));
         verify(jwtService, never()).generateToken(any());
     }
-
-    // --- LOGIN ---
 
     @Test
     void login_ShouldReturnAuthResponse_WithAllFields() {
