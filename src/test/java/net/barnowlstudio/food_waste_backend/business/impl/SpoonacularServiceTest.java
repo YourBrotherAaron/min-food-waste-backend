@@ -451,10 +451,12 @@ class SpoonacularServiceTest {
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
 
+        List<Long> recipeIds = List.of(1L);
+
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
         );
 
         // Assert
@@ -469,10 +471,12 @@ class SpoonacularServiceTest {
         when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
                 .thenThrow(new HttpClientErrorException(BAD_REQUEST));
 
+        List<Long> recipeIds = List.of(1L);
+
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getBulkRecipesByIds(List.of(1L))
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
         );
 
         // Assert
