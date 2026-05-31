@@ -52,8 +52,8 @@ sonar-job:
         ./gradlew sonar -Dsonar.token=$SONAR_TOKEN_LAPTOP
       fi
   allow_failure: true
-  rules:
-    - when: always
+#  rules:
+#    - when: always
 
 docker-job:
   stage: deploy

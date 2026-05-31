@@ -215,6 +215,42 @@ class SpoonacularServiceTest {
     }
 
     @Test
+    void getRecipeById_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularRecipeResponse.class)))
+                .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipeById(1L)
+        );
+
+        // Assert
+        assertEquals(SERVICE_UNAVAILABLE, exception.getStatusCode());
+        assertEquals("Recipe service daily limit reached", exception.getReason());
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getRecipeById_ShouldThrowBadGateway_WhenSpoonacularReturnsClientError() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularRecipeResponse.class)))
+                .thenThrow(new HttpClientErrorException(BAD_REQUEST));
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getRecipeById(1L)
+        );
+
+        // Assert
+        assertEquals(BAD_GATEWAY, exception.getStatusCode());
+        assertEquals("Failed to fetch recipes from Spoonacular", exception.getReason());
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
     void getRecipesByName_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
         // Arrange
         when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
@@ -406,6 +442,46 @@ class SpoonacularServiceTest {
 
         // Assert
         assertEquals(NOT_FOUND, exception.getStatusCode());
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getBulkRecipesByIds_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
+                .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
+
+        List<Long> recipeIds = List.of(1L);
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
+        );
+
+        // Assert
+        assertEquals(SERVICE_UNAVAILABLE, exception.getStatusCode());
+        assertEquals("Recipe service daily limit reached", exception.getReason());
+        verifyNoInteractions(spoonacularRecipeMapper);
+    }
+
+    @Test
+    void getBulkRecipesByIds_ShouldThrowBadGateway_WhenSpoonacularReturnsClientError() {
+        // Arrange
+        when(restTemplate.getForObject(anyString(), eq(SpoonacularDetailedRecipeResponse[].class)))
+                .thenThrow(new HttpClientErrorException(BAD_REQUEST));
+
+        List<Long> recipeIds = List.of(1L);
+
+        // Act
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> spoonacularService.getBulkRecipesByIds(recipeIds)
+        );
+
+        // Assert
+        assertEquals(BAD_GATEWAY, exception.getStatusCode());
+        assertEquals("Failed to fetch recipes from Spoonacular", exception.getReason());
         verifyNoInteractions(spoonacularRecipeMapper);
     }
 
