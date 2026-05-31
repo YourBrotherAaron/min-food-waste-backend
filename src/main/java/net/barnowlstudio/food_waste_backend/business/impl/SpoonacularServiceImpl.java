@@ -59,14 +59,21 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .buildAndExpand(recipeId)
                 .toUriString();
 
-        SpoonacularRecipeResponse response =
-                restTemplate.getForObject(url, SpoonacularRecipeResponse.class);
+        try {
+            SpoonacularRecipeResponse response =
+                    restTemplate.getForObject(url, SpoonacularRecipeResponse.class);
 
-        if (response == null) {
-            throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
+            if (response == null) {
+                throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
+            }
+
+            return spoonacularRecipeMapper.toRecipe(response);
+        } catch (HttpClientErrorException err) {
+            if (err.getStatusCode().value() == 402) {
+                throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Recipe service daily limit reached");
+            }
+            throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
-
-        return spoonacularRecipeMapper.toRecipe(response);
     }
 
     @Override
@@ -83,16 +90,23 @@ public class SpoonacularServiceImpl implements SpoonacularService {
                 .queryParam(API_KEY_PARAM, apiKey)
                 .toUriString();
 
-        SpoonacularDetailedRecipeResponse[] response =
-                restTemplate.getForObject(url, SpoonacularDetailedRecipeResponse[].class);
+        try {
+            SpoonacularDetailedRecipeResponse[] response =
+                    restTemplate.getForObject(url, SpoonacularDetailedRecipeResponse[].class);
 
-        if (response == null || response.length == 0) {
-            throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
+            if (response == null || response.length == 0) {
+                throw new ResponseStatusException(NOT_FOUND, "Recipe not found");
+            }
+
+            return Arrays.stream(response)
+                    .map(spoonacularRecipeMapper::toDetailedRecipe)
+                    .toList();
+        } catch (HttpClientErrorException err) {
+            if (err.getStatusCode().value() == 402) {
+                throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Recipe service daily limit reached");
+            }
+            throw new ResponseStatusException(BAD_GATEWAY, "Failed to fetch recipes from Spoonacular");
         }
-
-        return Arrays.stream(response)
-                .map(spoonacularRecipeMapper::toDetailedRecipe)
-                .toList();
     }
 
     private List<Recipe> searchRecipes(String query) {
