@@ -33,7 +33,6 @@ sonar {
 		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
 
 		property "sonar.exclusions", """
-            **/config/**,
             **/dto/**,
             **/domain/**,
             **/persistence/entity/**,
@@ -43,7 +42,6 @@ sonar {
         """.stripIndent().replaceAll("\n", "").replaceAll(" ", "")
 
 		property "sonar.coverage.exclusions", """
-            **/config/**,
             **/dto/**,
             **/domain/**,
             **/persistence/entity/**,
