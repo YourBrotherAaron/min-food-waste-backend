@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthService authService;
 
+    @Value("${jwt.expiration}")
+    private long maxAge;
+
+    @Value("${jwt.cookie.secure}")
+    private boolean cookieSecure;
+
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(
             @Valid @RequestBody CreateUserRequest request,
@@ -34,7 +41,7 @@ public class AuthController {
                         request.getPassword()
         );
 
-        addJwtCookie(response, authResponse.getToken(), 7200);
+        addJwtCookie(response, authResponse.getToken(), maxAge);
 
         return  ResponseEntity.ok(new AuthResponse(
                 authResponse.getId(),
@@ -53,7 +60,7 @@ public class AuthController {
                 request.getEmail(), request.getPassword()
         );
 
-        addJwtCookie(response, authResponse.getToken(), 7200);
+        addJwtCookie(response, authResponse.getToken(), maxAge);
 
         return  ResponseEntity.ok(new AuthResponse(
                 authResponse.getId(),
@@ -69,10 +76,10 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    private void addJwtCookie(HttpServletResponse response, String token, int maxAge) {
+    private void addJwtCookie(HttpServletResponse response, String token, long maxAge) {
         ResponseCookie cookie = ResponseCookie.from("jwt", token)
                 .httpOnly(true)
-                .secure(true)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(maxAge)
                 .sameSite("Strict")

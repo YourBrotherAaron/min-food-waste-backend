@@ -64,7 +64,7 @@ docker-job:
   script:
     - docker build -t foodieplanner-backend .
     - docker compose down
-    - docker compose up -d
+    - SPRING_PROFILES_ACTIVE=dev docker compose up -d
 
 publish-job:
   stage: publish
