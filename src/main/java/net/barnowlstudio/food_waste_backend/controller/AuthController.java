@@ -1,11 +1,14 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,23 +24,59 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody CreateUserRequest request){
-        AuthResponse response = authService.register(
+    public ResponseEntity<AuthResponse> register(
+            @Valid @RequestBody CreateUserRequest request,
+            HttpServletResponse response
+    ){
+        AuthResponse authResponse = authService.register(
                         request.getEmail(),
                         request.getName(),
                         request.getPassword()
         );
 
-        return ResponseEntity.ok(response);
+        addJwtCookie(response, authResponse.getToken(), 7200);
+
+        return  ResponseEntity.ok(new AuthResponse(
+                authResponse.getId(),
+                authResponse.getName(),
+                authResponse.getEmail(),
+                null
+        ));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-
-        AuthResponse response = authService.login(
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletResponse response
+    ) {
+        AuthResponse authResponse = authService.login(
                 request.getEmail(), request.getPassword()
         );
 
-        return  ResponseEntity.ok(response);
+        addJwtCookie(response, authResponse.getToken(), 7200);
+
+        return  ResponseEntity.ok(new AuthResponse(
+                authResponse.getId(),
+                authResponse.getName(),
+                authResponse.getEmail(),
+                null
+        ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletResponse response) {
+        addJwtCookie(response, "", 0);
+        return ResponseEntity.ok().build();
+    }
+
+    private void addJwtCookie(HttpServletResponse response, String token, int maxAge) {
+        ResponseCookie cookie = ResponseCookie.from("jwt", token)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(maxAge)
+                .sameSite("Strict")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 }
