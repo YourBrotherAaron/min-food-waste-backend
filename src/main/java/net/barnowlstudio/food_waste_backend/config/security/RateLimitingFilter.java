@@ -36,11 +36,11 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
         if ("POST".equals(method) && path.equals("/api/auth/login")) {
             String ip = getClientIp(request);
-            bucket = authBuckets.computeIfAbsent(ip, k -> newBucket(5, 60));
+            bucket = authBuckets.computeIfAbsent(ip, k -> newBucket(5, 120));
 
         } else if ("POST".equals(method) && path.equals("/api/auth/register")) {
             String ip = getClientIp(request);
-            bucket = authBuckets.computeIfAbsent(ip + ":register", k -> newBucket(3, 60));
+            bucket = authBuckets.computeIfAbsent(ip + ":register", k -> newBucket(3, 120));
 
         } else if ("GET".equals(method) && path.equals("/api/recipes/search")) {
             String userEmail = getAuthenticatedUserEmail();
