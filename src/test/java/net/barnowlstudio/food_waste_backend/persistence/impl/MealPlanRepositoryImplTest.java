@@ -14,6 +14,7 @@ import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -99,13 +100,16 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void findByIdAndUserEmail_ShouldThrowResponseStatusException_WhenMealPlanDoesNotExist() {
-        assertThrows(ResponseStatusException.class,
+    void findByIdAndUserEmail_ShouldThrowNotFound_WhenMealPlanDoesNotExist() {
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
                 () -> mealPlanRepository.findByIdAndUserEmail(999L, "test@email.com"));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
     @Test
-    void findByIdAndUserEmail_ShouldThrowResponseStatusException_WhenMealPlanBelongsToAnotherUser() {
+    void findByIdAndUserEmail_ShouldThrowNotFound_WhenMealPlanBelongsToAnotherUser() {
         UserEntity owner = userDBRepository.save(UserEntity.builder()
                 .email("owner@email.com")
                 .name("Owner")
@@ -121,8 +125,10 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
 
         Long savedId = saved.getId();
 
-        assertThrows(ResponseStatusException.class,
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> mealPlanRepository.findByIdAndUserEmail(savedId, "other@email.com"));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
     // --- SAVE (UPDATE) ---

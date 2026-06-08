@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final Map<String, Bucket> authBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> recipeBuckets = new ConcurrentHashMap<>();
 
+    @Value("${rate-limiting.enabled:true}")
+    private boolean enabled;
+
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
@@ -30,17 +34,22 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
+        if (!enabled) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String path = request.getRequestURI();
         String method = request.getMethod();
         Bucket bucket = null;
 
         if ("POST".equals(method) && path.equals("/api/auth/login")) {
             String ip = getClientIp(request);
-            bucket = authBuckets.computeIfAbsent(ip, k -> newBucket(5, 60));
+            bucket = authBuckets.computeIfAbsent(ip, k -> newBucket(5, 120));
 
         } else if ("POST".equals(method) && path.equals("/api/auth/register")) {
             String ip = getClientIp(request);
-            bucket = authBuckets.computeIfAbsent(ip + ":register", k -> newBucket(3, 60));
+            bucket = authBuckets.computeIfAbsent(ip + ":register", k -> newBucket(3, 120));
 
         } else if ("GET".equals(method) && path.equals("/api/recipes/search")) {
             String userEmail = getAuthenticatedUserEmail();
