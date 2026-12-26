@@ -1,13 +1,14 @@
 package net.barnowlstudio.food_waste_backend.business;
 
+import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.domain.User;
-import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 
 public interface UserService {
 
-    User getUserByEmail(String email);
+    User getUserById(Long userId);
 
-    AuthResponse updateUser (String currentEmail, String newEmail, String newName);
+    User updateUser(Long userId, String newEmail, String newName);
 
-    void changePassword(String userEmail, String currentPassword ,String newPassword);
+    /** Ends every session of the user and returns a new one for this device. */
+    AuthSession changePassword(Long userId, String currentPassword, String newPassword);
 }

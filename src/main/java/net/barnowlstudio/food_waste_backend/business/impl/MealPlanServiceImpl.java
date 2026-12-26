@@ -25,31 +25,31 @@ public class MealPlanServiceImpl implements MealPlanService {
     private final RecipeRepository recipeRepository;
 
     @Override
-    public List<MealPlan> getUserMealPlans(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public List<MealPlan> getUserMealPlans(Long userId) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
 
-        userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
+        userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
-        return mealPlanRepository.getUserMealPlans(email);
+        return mealPlanRepository.getUserMealPlans(userId);
     }
 
     @Override
-    public MealPlan getUserMealPlanById(String email, Long mealPlanId) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public MealPlan getUserMealPlanById(Long userId, Long mealPlanId) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
 
         if (mealPlanId == null || mealPlanId < 1) {
             throw new IllegalArgumentException("Meal plan id must be greater than 0");
         }
 
-        MealPlan retrieved = mealPlanRepository.findByIdAndUserEmail(mealPlanId, email);
+        MealPlan retrieved = mealPlanRepository.findByIdAndUserId(mealPlanId, userId);
 
         return mealPlanRepository.save(
-                email,
+                userId,
                 MealPlan.builder()
                         .id(retrieved.getId())
                         .name(retrieved.getName())
@@ -61,9 +61,9 @@ public class MealPlanServiceImpl implements MealPlanService {
     }
 
     @Override
-    public MealPlan addMealPlanToUser(String email, String mealPlanName, List<Long> externalRecipeIds) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public MealPlan addMealPlanToUser(Long userId, String mealPlanName, List<Long> externalRecipeIds) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
         if (mealPlanName == null || mealPlanName.isBlank()) {
             throw new IllegalArgumentException("Meal plan name cannot be blank");
@@ -100,14 +100,14 @@ public class MealPlanServiceImpl implements MealPlanService {
                 .meals(allRecipes)
                 .build();
 
-        return mealPlanRepository.addMealPlanToUser(email, toSave);
+        return mealPlanRepository.addMealPlanToUser(userId, toSave);
     }
 
     @Override
-    public void updateMealPlan(String email, Long mealPlanId, String newName) {
+    public void updateMealPlan(Long userId, Long mealPlanId, String newName) {
 
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
 
         if (mealPlanId == null || mealPlanId < 1) {
@@ -118,7 +118,7 @@ public class MealPlanServiceImpl implements MealPlanService {
             throw new IllegalArgumentException("New name cannot be blank");
         }
 
-        MealPlan toUpdate = mealPlanRepository.findByIdAndUserEmail(mealPlanId, email);
+        MealPlan toUpdate = mealPlanRepository.findByIdAndUserId(mealPlanId, userId);
 
         if (!newName.equals(toUpdate.getName())) {
             MealPlan toSave = MealPlan.builder()
@@ -129,7 +129,7 @@ public class MealPlanServiceImpl implements MealPlanService {
                     .meals(toUpdate.getMeals())
                     .build();
 
-            mealPlanRepository.save(email, toSave);
+            mealPlanRepository.save(userId, toSave);
         }
     }
 }

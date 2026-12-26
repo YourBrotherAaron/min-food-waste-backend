@@ -36,7 +36,7 @@ class MealPlanControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        return result.getResponse().getCookie("jwt");
+        return result.getResponse().getCookie("access_token");
     }
 
     @Test

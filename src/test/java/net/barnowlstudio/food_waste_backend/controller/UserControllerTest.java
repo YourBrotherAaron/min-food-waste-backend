@@ -12,10 +12,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,7 +35,7 @@ class UserControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        return result.getResponse().getCookie("jwt");
+        return result.getResponse().getCookie("access_token");
     }
 
     @Test
@@ -56,10 +56,10 @@ class UserControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void updateUser_ShouldReturn200AndSetNewCookieWithoutToken_WhenAuthenticated() throws Exception {
+    void updateUser_ShouldReturn200AndKeepTheUserLoggedIn_WhenEmailChanges() throws Exception {
         Cookie cookie = registerAndGetCookie("test@email.com");
 
-        MvcResult result = mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
+        mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new UpdateUserRequest("new@email.com", "New Name")
@@ -67,12 +67,11 @@ class UserControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("new@email.com"))
                 .andExpect(jsonPath("$.name").value("New Name"))
-                .andExpect(jsonPath("$.token").doesNotExist())
-                .andReturn();
+                .andExpect(jsonPath("$.token").doesNotExist());
 
-        Cookie newCookie = result.getResponse().getCookie("jwt");
-        assertNotNull(newCookie);
-        assertTrue(newCookie.isHttpOnly());
+        mockMvc.perform(get("/api/users/me").cookie(cookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("new@email.com"));
     }
 
     @Test
@@ -113,7 +112,7 @@ class UserControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void changePassword_ShouldReturn204_WhenCurrentPasswordIsCorrect() throws Exception {
+    void changePassword_ShouldReturn200AndSetNewCookies_WhenCurrentPasswordIsCorrect() throws Exception {
         Cookie cookie = registerAndGetCookie("test@email.com");
 
         mockMvc.perform(patch("/api/users/me/update-password").cookie(cookie)
@@ -121,7 +120,9 @@ class UserControllerTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(
                                 new ChangePasswordRequest("Password1!", "NewPassword1!", "NewPassword1!")
                         )))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(cookie().exists("access_token"))
+                .andExpect(cookie().exists("refresh_token"));
     }
 
     @Test

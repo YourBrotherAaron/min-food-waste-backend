@@ -52,15 +52,15 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             bucket = authBuckets.computeIfAbsent(ip + ":register", k -> newBucket(3, 300));
 
         } else if ("GET".equals(method) && path.equals("/api/recipes/search")) {
-            String userEmail = getAuthenticatedUserEmail();
-            if (userEmail != null) {
-                bucket = recipeBuckets.computeIfAbsent(userEmail + path, k -> newBucket(20, 60));
+            String userId = getAuthenticatedUserId();
+            if (userId != null) {
+                bucket = recipeBuckets.computeIfAbsent(userId + path, k -> newBucket(20, 60));
             }
 
         } else if ("GET".equals(method) && path.equals("/api/recipes/load-recipes")) {
-            String userEmail = getAuthenticatedUserEmail();
-            if (userEmail != null) {
-                bucket = recipeBuckets.computeIfAbsent(userEmail + path, k -> newBucket(10, 60));
+            String userId = getAuthenticatedUserId();
+            if (userId != null) {
+                bucket = recipeBuckets.computeIfAbsent(userId + path, k -> newBucket(10, 60));
             }
         }
 
@@ -88,7 +88,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         return (forwarded != null) ? forwarded.split(",")[0].trim() : request.getRemoteAddr();
     }
 
-    private String getAuthenticatedUserEmail() {
+    private String getAuthenticatedUserId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()) {
             return auth.getName();

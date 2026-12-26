@@ -59,7 +59,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
                 .favoritedAt(LocalDateTime.now())
                 .build());
 
-        List<DetailedRecipe> result = favoriteRepository.getFavorites("test@email.com");
+        List<DetailedRecipe> result = favoriteRepository.getFavorites(user.getId());
 
         assertEquals(1, result.size());
         assertEquals("pasta", result.getFirst().getTitle());
@@ -67,13 +67,13 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
 
     @Test
     void getFavorites_ShouldReturnEmptyList_WhenUserHasNoFavorites() {
-        userDBRepository.save(UserEntity.builder()
+        UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
                 .password("hashedpassword")
                 .build());
 
-        List<DetailedRecipe> result = favoriteRepository.getFavorites("test@email.com");
+        List<DetailedRecipe> result = favoriteRepository.getFavorites(user.getId());
 
         assertEquals(0, result.size());
     }
@@ -97,7 +97,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
                 .favoritedAt(LocalDateTime.now())
                 .build());
 
-        boolean isFavorited = favoriteRepository.isFavorited(user.getEmail(), recipe.getExternalRecipeId());
+        boolean isFavorited = favoriteRepository.isFavorited(user.getId(), recipe.getExternalRecipeId());
 
         assertTrue(isFavorited);
     }
@@ -115,7 +115,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
                 .title("pasta")
                 .build());
 
-        boolean isFavorited = favoriteRepository.isFavorited(user.getEmail(), recipe.getExternalRecipeId());
+        boolean isFavorited = favoriteRepository.isFavorited(user.getId(), recipe.getExternalRecipeId());
 
         assertFalse(isFavorited);
     }
@@ -135,7 +135,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
                 .instructions(List.of())
                 .build();
 
-        DetailedRecipe response = favoriteRepository.addFavorite(user.getEmail(), recipe);
+        DetailedRecipe response = favoriteRepository.addFavorite(user.getId(), recipe);
 
         assertNotNull(response);
         assertEquals(1L, response.getExternalId());
@@ -168,7 +168,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
         recipeDBRepository.save(savedRecipe);
 
         // Act
-        DetailedRecipe response = favoriteRepository.addFavorite(user.getEmail(), recipe);
+        DetailedRecipe response = favoriteRepository.addFavorite(user.getId(), recipe);
 
         // Assert
         assertNotNull(response);
@@ -179,7 +179,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
 
     @Test
     void addFavorite_ShouldThrowUserNotFoundException_WhenUserDoesNotExist() {
-        String email = "nonexistent@email.com";
+        Long userId = 999L;
 
         DetailedRecipe recipe = DetailedRecipe.builder()
                 .externalId(1L)
@@ -189,7 +189,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
                 .build();
 
         assertThrows(UserNotFoundException.class, () -> {
-            favoriteRepository.addFavorite(email, recipe);
+            favoriteRepository.addFavorite(userId, recipe);
         });
 
         assertEquals(0, recipeDBRepository.count());
@@ -219,7 +219,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
         long countBefore = favoriteRecipeDBRepository.count();
 
         // Act
-        favoriteRepository.removeFavorite("test@email.com", 1L);
+        favoriteRepository.removeFavorite(user.getId(), 1L);
 
         // Assert
         assertEquals(1, countBefore);
@@ -229,7 +229,7 @@ class FavoriteRepositoryImplTest extends AbstractIntegrationTest {
     @Test
     void removeFavorite_ShouldDoNothing_WhenFavoriteDoesNotExist() {
         // Act
-        favoriteRepository.removeFavorite("nonexistent@email.com", 999L);
+        favoriteRepository.removeFavorite(999L, 999L);
 
         // Assert
         assertEquals(0, favoriteRecipeDBRepository.count());

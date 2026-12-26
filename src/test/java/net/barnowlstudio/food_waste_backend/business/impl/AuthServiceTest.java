@@ -1,9 +1,12 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
+import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
+import net.barnowlstudio.food_waste_backend.config.security.JwtService;
+import net.barnowlstudio.food_waste_backend.domain.AuthSession;
+import net.barnowlstudio.food_waste_backend.domain.IssuedRefreshToken;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
-import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +40,12 @@ class AuthServiceTest {
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private AuthSessionFactory authSessionFactory;
+
+    @Mock
+    private RefreshTokenService refreshTokenService;
 
     @Mock
     private UserRepository userRepository;
@@ -64,7 +74,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void register_ShouldReturnAuthResponse_WithAllFields() {
+    void register_ShouldOpenASessionForTheUser() {
         // Arrange
         String email = "new@email.com";
         String name = "newUser";
@@ -81,22 +91,18 @@ class AuthServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
         when(userRepository.save(any(User.class))).thenReturn(saved);
-        when(jwtService.generateToken(any())).thenReturn("mocked-jwt-token");
+        AuthSession session = sessionFor(saved);
+        when(authSessionFactory.openFor(saved)).thenReturn(session);
 
         // Act
-        AuthResponse response = authService.register(email, name, rawPassword);
+        AuthSession response = authService.register(email, name, rawPassword);
 
         // Assert
-        assertNotNull(response);
-        assertEquals(3L, response.getId());
-        assertEquals(name, response.getName());
-        assertEquals(email, response.getEmail());
-        assertEquals("mocked-jwt-token", response.getToken());
+        assertEquals(session, response);
 
         verify(userRepository).findByEmail(email);
         verify(passwordEncoder).encode(rawPassword);
         verify(userRepository).save(any(User.class));
-        verify(jwtService).generateToken(any());
     }
 
     @Test
@@ -114,11 +120,11 @@ class AuthServiceTest {
         verify(userRepository).findByEmail(existing.getEmail());
         verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any(User.class));
-        verify(jwtService, never()).generateToken(any());
+        verifyNoInteractions(authSessionFactory);
     }
 
     @Test
-    void login_ShouldReturnAuthResponse_WithAllFields() {
+    void login_ShouldOpenASessionForTheUser() {
         // Arrange
         User existing = users.get(1L);
 
@@ -127,20 +133,16 @@ class AuthServiceTest {
         doReturn(userPrincipal).when(authentication).getPrincipal();
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
-        when(jwtService.generateToken(any())).thenReturn("mock-jwt-token");
+        AuthSession session = sessionFor(existing);
+        when(authSessionFactory.openFor(existing)).thenReturn(session);
 
         // Act
-        AuthResponse response = authService.login(existing.getEmail(), "plainPassword");
+        AuthSession response = authService.login(existing.getEmail(), "plainPassword");
 
         // Assert
-        assertNotNull(response);
-        assertEquals(existing.getId(), response.getId());
-        assertEquals(existing.getName(), response.getName());
-        assertEquals(existing.getEmail(), response.getEmail());
-        assertEquals("mock-jwt-token", response.getToken());
+        assertEquals(session, response);
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(jwtService).generateToken(any());
         verify(userRepository, never()).findByEmail(any());
     }
 
@@ -155,7 +157,7 @@ class AuthServiceTest {
                 () -> authService.login("user@email.com", "wrongPassword"));
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(jwtService, never()).generateToken(any());
+        verifyNoInteractions(authSessionFactory);
         verify(userRepository, never()).findByEmail(any());
     }
 
@@ -172,6 +174,10 @@ class AuthServiceTest {
                 () -> authService.login("user@email.com", "password"));
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
-        verify(jwtService, never()).generateToken(any());
+        verifyNoInteractions(authSessionFactory);
+    }
+
+    private AuthSession sessionFor(User user) {
+        return new AuthSession(user, "access", new IssuedRefreshToken("refresh", Instant.now()));
     }
 }
