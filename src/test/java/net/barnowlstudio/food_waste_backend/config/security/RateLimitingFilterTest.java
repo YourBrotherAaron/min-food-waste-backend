@@ -74,7 +74,7 @@ class RateLimitingFilterTest {
             "POST,  /api/auth/forgot-password,   /api/auth/%66orgot-password,   3",
             "PATCH, /api/users/me/update,        /api/users/me/%75pdate,        10",
             "GET,   /api/recipes/search,         /api/recipes/%73earch,         20",
-            "GET,   /api/recipes/load-recipes,   /api/recipes/%6Coad-recipes,   10"
+            "GET,   /api/recipes/load-recipes,   /api/recipes/%6Coad-recipes,   5"
     })
     void encodedPath_ShouldCountForTheSameLimit(String method, String path, String encoded, int limit) throws Exception {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("1", null, "USER"));
@@ -89,7 +89,7 @@ class RateLimitingFilterTest {
     @ParameterizedTest
     @CsvSource({
             "/api/recipes/search,       20",
-            "/api/recipes/load-recipes, 10"
+            "/api/recipes/load-recipes, 5"
     })
     void head_ShouldCountForTheSameLimitAsGet(String path, int limit) throws Exception {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("1", null, "USER"));

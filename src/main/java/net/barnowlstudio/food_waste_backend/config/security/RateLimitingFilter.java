@@ -77,7 +77,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         } else if (isRead && path.equals("/api/recipes/load-recipes")) {
             String userId = getAuthenticatedUserId();
             if (userId != null) {
-                bucket = recipeBuckets.get(userId + path, k -> newBucket(10, 60));
+                // One list costs about 4 of the 50 Spoonacular points that all users share per day
+                bucket = recipeBuckets.get(userId + path, k -> newBucket(5, 3600));
             }
         }
 
