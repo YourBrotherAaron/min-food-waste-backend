@@ -27,8 +27,10 @@ tasks.named('bootJar') {
 
 sonar {
 	properties {
-		property "sonar.projectKey", "minimize-food-waste"
-		property "sonar.projectName", "minimize-food-waste"
+		property "sonar.host.url", "https://sonarcloud.io"
+		property "sonar.organization", "yourbrotheraaron"
+		property "sonar.projectKey", "YourBrotherAaron_min-food-waste-backend"
+		property "sonar.projectName", "min-food-waste-backend"
 		property "sonar.qualitygate.wait", true
 		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
 
