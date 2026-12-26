@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
+import net.barnowlstudio.food_waste_backend.business.PasswordResetService;
 import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
@@ -23,6 +24,7 @@ public class UserServiceImpl implements UserService {
     private final RefreshTokenService refreshTokenService;
     private final AuthSessionFactory authSessionFactory;
     private final EmailVerificationService emailVerificationService;
+    private final PasswordResetService passwordResetService;
 
     @Override
     public User getUserById(Long userId) {
@@ -64,6 +66,7 @@ public class UserServiceImpl implements UserService {
                 .build());
         // Whoever had a stolen session could also have asked for a different email
         emailVerificationService.cancelEmailChange(userId);
+        passwordResetService.cancelReset(userId);
         refreshTokenService.revokeAllForUser(userId);
 
         return authSessionFactory.openFor(saved);

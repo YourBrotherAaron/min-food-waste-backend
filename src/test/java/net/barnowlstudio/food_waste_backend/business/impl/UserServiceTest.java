@@ -3,6 +3,7 @@ package net.barnowlstudio.food_waste_backend.business.impl;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
 import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
+import net.barnowlstudio.food_waste_backend.business.PasswordResetService;
 import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.domain.IssuedRefreshToken;
@@ -43,6 +44,9 @@ class UserServiceTest {
 
     @Mock
     private EmailVerificationService emailVerificationService;
+
+    @Mock
+    private PasswordResetService passwordResetService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -184,6 +188,7 @@ class UserServiceTest {
         inOrder.verify(authSessionFactory).openFor(any());
         assertEquals(newSession, response);
         verify(emailVerificationService).cancelEmailChange(1L);
+        verify(passwordResetService).cancelReset(1L);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());

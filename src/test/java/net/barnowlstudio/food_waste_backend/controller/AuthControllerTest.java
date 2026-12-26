@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import net.barnowlstudio.food_waste_backend.AbstractIntegrationTest;
 import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ForgotPasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ResetPasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.SignupRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.VerifyEmailRequest;
 import org.junit.jupiter.api.Test;
@@ -121,6 +123,79 @@ class AuthControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void forgotPassword_ShouldAnswerTheSame_WhetherOrNotTheAddressHasAnAccount() throws Exception {
+        signUp(mockMvc, "test@email.com");
+        long emailsBefore = emailCount();
+
+        MockHttpServletResponse known = forgotPassword("test@email.com");
+        assertEquals(emailsBefore + 1, emailCount());
+        assertTrue(lastEmail().body().contains("http://localhost:3060/reset-password#token="));
+
+        MockHttpServletResponse unknown = forgotPassword("nobody@email.com");
+        assertEquals(emailsBefore + 1, emailCount());
+
+        assertEquals("", known.getContentAsString());
+        assertEquals(known.getContentAsString(), unknown.getContentAsString());
+        assertEquals(known.getHeaderNames(), unknown.getHeaderNames());
+        assertNull(known.getHeader("Set-Cookie"));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "invalidEmail"})
+    void forgotPassword_ShouldReturn400_WhenEmailIsInvalid(String invalidEmail) throws Exception {
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ForgotPasswordRequest(invalidEmail))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Bad request"));
+    }
+
+    @Test
+    void resetPassword_ShouldSignIn() throws Exception {
+        signUp(mockMvc, "test@email.com");
+        forgotPassword("test@email.com");
+
+        MockHttpServletResponse response = mockMvc.perform(
+                        resetPassword(tokenIn(lastEmail()), "NewPassword1!", "NewPassword1!"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("test@email.com"))
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andReturn().getResponse();
+
+        assertTrue(response.getCookie("refresh_token").isHttpOnly());
+        mockMvc.perform(get("/api/users/me").cookie(response.getCookie("access_token")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void resetPassword_ShouldReturn400AndNotSetCookies_WhenTheLinkIsUnknown() throws Exception {
+        mockMvc.perform(resetPassword("unknown", PASSWORD, PASSWORD))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid verification token"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'', ''",
+            "short, short",
+            "Password1!, Password2!"
+    })
+    void resetPassword_ShouldReturn400AndKeepTheLinkWorking_WhenTheFormIsInvalid(
+            String password, String confirmPassword) throws Exception {
+        signUp(mockMvc, "test@email.com");
+        forgotPassword("test@email.com");
+        String token = tokenIn(lastEmail());
+
+        mockMvc.perform(resetPassword(token, password, confirmPassword))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Bad request"));
+
+        mockMvc.perform(resetPassword(token, "NewPassword1!", "NewPassword1!")).andExpect(status().isOk());
+    }
+
+    @Test
     void login_ShouldReturn200AndSetCookie_WhenCredentialsAreValid() throws Exception {
         signUp(mockMvc, "test@email.com");
 
@@ -200,6 +275,22 @@ class AuthControllerTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(new SignupRequest(email))))
                 .andExpect(status().isAccepted())
                 .andReturn().getResponse();
+    }
+
+    private MockHttpServletResponse forgotPassword(String email) throws Exception {
+        return mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ForgotPasswordRequest(email))))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse();
+    }
+
+    private MockHttpServletRequestBuilder resetPassword(
+            String token, String password, String confirmPassword) throws Exception {
+        return post("/api/auth/reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                        new ResetPasswordRequest(token, password, confirmPassword)));
     }
 
     private MockHttpServletRequestBuilder verifyEmail(
