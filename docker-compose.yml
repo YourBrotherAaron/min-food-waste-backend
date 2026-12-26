@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:16
     container_name: foodieplanner-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: foodwaste
       POSTGRES_USER: ${POSTGRES_USER}
@@ -14,6 +15,7 @@ services:
   backend:
     image: foodieplanner-backend:latest
     container_name: foodieplanner-backend
+    restart: unless-stopped
     # Only this machine: visitors have to go through nginx, which sets the address for the rate limits
     ports:
       - "127.0.0.1:8080:8080"
