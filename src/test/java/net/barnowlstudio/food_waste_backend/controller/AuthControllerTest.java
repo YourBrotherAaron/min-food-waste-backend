@@ -11,11 +11,15 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -27,7 +31,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    void register_ShouldReturn200AndSetJwtCookie_WhenRequestIsValid() throws Exception {
+    void register_ShouldReturn200AndSetCookies_WhenRequestIsValid() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
@@ -36,7 +40,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        Cookie cookie = result.getResponse().getCookie("jwt");
+        Cookie cookie = result.getResponse().getCookie("access_token");
         assertNotNull(cookie);
         assertTrue(cookie.isHttpOnly());
     }
@@ -73,7 +77,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Duplicate email"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
@@ -87,7 +91,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
@@ -101,7 +105,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @ParameterizedTest
@@ -117,7 +121,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @ParameterizedTest
@@ -133,7 +137,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @ParameterizedTest
@@ -149,7 +153,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
@@ -171,9 +175,9 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.email").value("test@email.com"))
                 .andReturn();
 
-        Cookie jwtCookie = result.getResponse().getCookie("jwt");
-        assertNotNull(jwtCookie);
-        assertTrue(jwtCookie.isHttpOnly());
+        Cookie cookie = result.getResponse().getCookie("access_token");
+        assertNotNull(cookie);
+        assertTrue(cookie.isHttpOnly());
     }
 
     @Test
@@ -193,7 +197,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
@@ -206,7 +210,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
@@ -220,19 +224,95 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"))
                 .andReturn();
 
-        assertNull(result.getResponse().getCookie("jwt"));
+        assertNull(result.getResponse().getCookie("access_token"));
     }
 
     @Test
-    void logout_ShouldReturn200AndClearJwtCookie_WhenCalled() throws Exception {
+    void logout_ShouldReturn200AndClearCookies_WhenCalled() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/logout"))
                 .andExpect(status().isOk())
                 .andReturn();
 
-        Cookie cookie = result.getResponse().getCookie("jwt");
+        Cookie cookie = result.getResponse().getCookie("access_token");
         assertNotNull(cookie);
         assertEquals("", cookie.getValue());
         assertEquals(0, cookie.getMaxAge());
         assertTrue(cookie.isHttpOnly());
+    }
+
+    private MockHttpServletResponse register() throws Exception {
+        return mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
+                        )))
+                .andExpect(status().isOk())
+                .andReturn().getResponse();
+    }
+
+    @Test
+    void login_ShouldStillWork_WhenTheBrowserSendsAnInvalidAccessToken() throws Exception {
+        register();
+
+        mockMvc.perform(post("/api/auth/login")
+                        .cookie(new Cookie("access_token", "expired-or-broken"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("test@email.com", "Password1!"))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void protectedEndpoint_ShouldReturn401_WhenTheAccessTokenIsInvalid() throws Exception {
+        mockMvc.perform(get("/api/users/me").cookie(new Cookie("access_token", "expired-or-broken")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refresh_ShouldReturnTheUserAndNewCookies_WithoutAnAccessToken() throws Exception {
+        Cookie refreshToken = register().getCookie("refresh_token");
+
+        MockHttpServletResponse response = mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("test@email.com"))
+                .andReturn().getResponse();
+
+        assertNotEquals(refreshToken.getValue(), response.getCookie("refresh_token").getValue());
+        mockMvc.perform(get("/api/users/me").cookie(response.getCookie("access_token")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void refresh_ShouldReturn409AndKeepTheCookies_WhenAnotherTabJustRefreshed() throws Exception {
+        Cookie refreshToken = register().getCookie("refresh_token");
+        mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken)).andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken))
+                .andExpect(status().isConflict())
+                .andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    @Test
+    void refresh_ShouldReturn401AndClearTheCookies_WhenTheTokenIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/auth/refresh").cookie(new Cookie("refresh_token", "unknown")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(cookie().maxAge("access_token", 0))
+                .andExpect(cookie().maxAge("refresh_token", 0));
+    }
+
+    @Test
+    void refresh_ShouldReturn401_WhenThereIsNoToken() throws Exception {
+        mockMvc.perform(post("/api/auth/refresh")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logout_ShouldEndTheSessionOnTheServer() throws Exception {
+        Cookie refreshToken = register().getCookie("refresh_token");
+
+        mockMvc.perform(post("/api/auth/logout").cookie(refreshToken))
+                .andExpect(status().isOk())
+                .andExpect(cookie().maxAge("refresh_token", 0));
+
+        mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken))
+                .andExpect(status().is4xxClientError());
     }
 }

@@ -3,7 +3,8 @@ package net.barnowlstudio.food_waste_backend.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.MealPlanService;
-import net.barnowlstudio.food_waste_backend.domain.*;
+import net.barnowlstudio.food_waste_backend.config.security.AuthenticatedUser;
+import net.barnowlstudio.food_waste_backend.domain.MealPlan;
 import net.barnowlstudio.food_waste_backend.dto.MealPlanDTO;
 import net.barnowlstudio.food_waste_backend.dto.request.AddMealPlanToUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateMealPlanRequest;
@@ -26,10 +27,10 @@ public class MealPlanController {
 
     @GetMapping("/me")
     public ResponseEntity<List<MealPlanDTO>> getUserMealPlans(
-            @AuthenticationPrincipal UserPrincipal principal)
+            @AuthenticationPrincipal AuthenticatedUser user)
     {
         List<MealPlan> retrievedMealPlans =
-                mealPlanService.getUserMealPlans(principal.getUsername());
+                mealPlanService.getUserMealPlans(user.id());
 
         List<MealPlanDTO> response = retrievedMealPlans
                 .stream()
@@ -41,11 +42,11 @@ public class MealPlanController {
 
     @GetMapping("/{mealPlanId}")
     public ResponseEntity<MealPlanDTO> getMealPlanById(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable Long mealPlanId
     ) {
         MealPlan retrieved = mealPlanService.getUserMealPlanById(
-            principal.getUsername(),
+            user.id(),
             mealPlanId
         );
 
@@ -54,11 +55,11 @@ public class MealPlanController {
 
     @PostMapping()
     public ResponseEntity<MealPlanDTO> addMealPlanToUser(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody AddMealPlanToUserRequest request
     ) {
         MealPlan saved = mealPlanService.addMealPlanToUser(
-                principal.getUsername(),
+                user.id(),
                 request.getName(),
                 request.getExternalRecipeIds()
         );
@@ -68,10 +69,10 @@ public class MealPlanController {
 
     @PatchMapping("/me")
     public ResponseEntity<Void> updateUserMealPlan(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody UpdateMealPlanRequest request
     ) {
-        mealPlanService.updateMealPlan(principal.getUsername(), request.getMealPlanId(), request.getName());
+        mealPlanService.updateMealPlan(user.id(), request.getMealPlanId(), request.getName());
         return ResponseEntity.noContent().build();
     }
 }

@@ -56,7 +56,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .user(user)
                 .build());
 
-        List<MealPlan> result = mealPlanRepository.getUserMealPlans("test@email.com");
+        List<MealPlan> result = mealPlanRepository.getUserMealPlans(user.getId());
 
         assertEquals(1, result.size());
         assertEquals("Week 1", result.getFirst().getName());
@@ -64,21 +64,21 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
 
     @Test
     void getUserMealPlans_ShouldReturnEmptyList_WhenUserHasNoMealPlans() {
-        userDBRepository.save(UserEntity.builder()
+        UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
                 .password("hashedpassword")
                 .build());
 
-        List<MealPlan> result = mealPlanRepository.getUserMealPlans("test@email.com");
+        List<MealPlan> result = mealPlanRepository.getUserMealPlans(user.getId());
 
         assertEquals(0, result.size());
     }
 
-    // --- FIND BY ID AND USER EMAIL ---
+    // --- FIND BY ID AND USER ID ---
 
     @Test
-    void findByIdAndUserEmail_ShouldReturnMealPlan_WithAllFields_WhenMealPlanExists() {
+    void findByIdAndUserId_ShouldReturnMealPlan_WithAllFields_WhenMealPlanExists() {
         UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
@@ -92,7 +92,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .user(user)
                 .build());
 
-        MealPlan result = mealPlanRepository.findByIdAndUserEmail(saved.getId(), "test@email.com");
+        MealPlan result = mealPlanRepository.findByIdAndUserId(saved.getId(), user.getId());
 
         assertNotNull(result);
         assertEquals(saved.getId(), result.getId());
@@ -100,16 +100,16 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void findByIdAndUserEmail_ShouldThrowNotFound_WhenMealPlanDoesNotExist() {
+    void findByIdAndUserId_ShouldThrowNotFound_WhenMealPlanDoesNotExist() {
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
-                () -> mealPlanRepository.findByIdAndUserEmail(999L, "test@email.com"));
+                () -> mealPlanRepository.findByIdAndUserId(999L, 1L));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
     @Test
-    void findByIdAndUserEmail_ShouldThrowNotFound_WhenMealPlanBelongsToAnotherUser() {
+    void findByIdAndUserId_ShouldThrowNotFound_WhenMealPlanBelongsToAnotherUser() {
         UserEntity owner = userDBRepository.save(UserEntity.builder()
                 .email("owner@email.com")
                 .name("Owner")
@@ -125,8 +125,10 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
 
         Long savedId = saved.getId();
 
+        Long otherUserId = owner.getId() + 1;
+
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> mealPlanRepository.findByIdAndUserEmail(savedId, "other@email.com"));
+                () -> mealPlanRepository.findByIdAndUserId(savedId, otherUserId));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
@@ -155,7 +157,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .lastOpened(newLastOpened)
                 .build();
 
-        MealPlan result = mealPlanRepository.save("test@email.com", update);
+        MealPlan result = mealPlanRepository.save(user.getId(), update);
 
         assertEquals(existing.getId(), result.getId());
         assertEquals("Updated Name", result.getName());
@@ -171,7 +173,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .build();
 
         assertThrows(ResponseStatusException.class,
-                () -> mealPlanRepository.save("test@email.com", update));
+                () -> mealPlanRepository.save(1L, update));
     }
 
     @Test
@@ -195,15 +197,17 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .lastOpened(LocalDateTime.now())
                 .build();
 
+        Long otherUserId = owner.getId() + 1;
+
         assertThrows(ResponseStatusException.class,
-                () -> mealPlanRepository.save("other@email.com", update));
+                () -> mealPlanRepository.save(otherUserId, update));
     }
 
     // --- ADD MEAL PLAN TO USER ---
 
     @Test
     void addMealPlanToUser_ShouldPersistMealPlan_WithNoRecipes_WhenUserExists() {
-        userDBRepository.save(UserEntity.builder()
+        UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
                 .password("hashedpassword")
@@ -216,7 +220,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .meals(List.of())
                 .build();
 
-        MealPlan result = mealPlanRepository.addMealPlanToUser("test@email.com", request);
+        MealPlan result = mealPlanRepository.addMealPlanToUser(user.getId(), request);
 
         assertNotNull(result.getId());
         assertEquals("Week 1", result.getName());
@@ -226,7 +230,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
 
     @Test
     void addMealPlanToUser_ShouldPersistMealPlan_WithRecipes_WhenUserExists() {
-        userDBRepository.save(UserEntity.builder()
+        UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
                 .password("hashedpassword")
@@ -246,7 +250,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 ))
                 .build();
 
-        MealPlan result = mealPlanRepository.addMealPlanToUser("test@email.com", request);
+        MealPlan result = mealPlanRepository.addMealPlanToUser(user.getId(), request);
 
         assertNotNull(result.getId());
         assertEquals("Week 1", result.getName());
@@ -256,7 +260,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
 
     @Test
     void addMealPlanToUser_ShouldReuseExistingRecipeEntity_WhenRecipeAlreadyExistsInDatabase() {
-        userDBRepository.save(UserEntity.builder()
+        UserEntity user = userDBRepository.save(UserEntity.builder()
                 .email("test@email.com")
                 .name("Test User")
                 .password("hashedpassword")
@@ -281,7 +285,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 ))
                 .build();
 
-        mealPlanRepository.addMealPlanToUser("test@email.com", request);
+        mealPlanRepository.addMealPlanToUser(user.getId(), request);
 
         assertEquals(1, recipeDBRepository.count());
     }
@@ -296,7 +300,7 @@ class MealPlanRepositoryImplTest extends AbstractIntegrationTest {
                 .build();
 
         assertThrows(UserNotFoundException.class,
-                () -> mealPlanRepository.addMealPlanToUser("nonexistent@email.com", request));
+                () -> mealPlanRepository.addMealPlanToUser(999L, request));
 
         assertEquals(0, mealPlanDBRepository.count());
     }

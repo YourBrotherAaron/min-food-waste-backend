@@ -26,8 +26,8 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DetailedRecipe> getFavorites(String email) {
-        return favoriteRecipeDBRepository.findByUser_Email(email)
+    public List<DetailedRecipe> getFavorites(Long userId) {
+        return favoriteRecipeDBRepository.findByUser_Id(userId)
                 .stream()
                 .map(favorite -> mealPlanEntityMapper.toDomain(favorite.getRecipe()))
                 .toList();
@@ -35,15 +35,15 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isFavorited(String email, Long externalRecipeId) {
-        return favoriteRecipeDBRepository.existsByUser_EmailAndRecipe_ExternalRecipeId(email, externalRecipeId);
+    public boolean isFavorited(Long userId, Long externalRecipeId) {
+        return favoriteRecipeDBRepository.existsByUser_IdAndRecipe_ExternalRecipeId(userId, externalRecipeId);
     }
 
     @Override
     @Transactional
-    public DetailedRecipe addFavorite(String email, DetailedRecipe recipe) {
-        UserEntity foundUser = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
+    public DetailedRecipe addFavorite(Long userId, DetailedRecipe recipe) {
+        UserEntity foundUser = userDBRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         DetailedRecipeEntity recipeEntity = recipeEntityResolver.findOrCreate(recipe);
 
@@ -60,8 +60,8 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
 
     @Override
     @Transactional
-    public void removeFavorite(String email, Long externalRecipeId) {
-        favoriteRecipeDBRepository.deleteByUser_EmailAndRecipe_ExternalRecipeId(email, externalRecipeId);
+    public void removeFavorite(Long userId, Long externalRecipeId) {
+        favoriteRecipeDBRepository.deleteByUser_IdAndRecipe_ExternalRecipeId(userId, externalRecipeId);
     }
 
 }

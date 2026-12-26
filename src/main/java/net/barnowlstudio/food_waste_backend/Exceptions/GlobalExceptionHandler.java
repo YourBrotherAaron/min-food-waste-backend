@@ -1,5 +1,7 @@
 package net.barnowlstudio.food_waste_backend.Exceptions;
 
+import lombok.RequiredArgsConstructor;
+import net.barnowlstudio.food_waste_backend.config.security.AuthCookieFactory;
 import lombok.NonNull;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,7 +16,9 @@ import java.util.Map;
 import java.util.Objects;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+    private final AuthCookieFactory authCookieFactory;
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
@@ -83,5 +87,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setProperty("timestamp", Instant.now());
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problemDetail);
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidRefreshToken(InvalidRefreshTokenException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED,
+                ex.getMessage()
+        );
+        problemDetail.setTitle("Invalid refresh token");
+        problemDetail.setType(URI.create("/errors/invalid-refresh-token"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearAccessCookie().toString())
+                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearRefreshCookie().toString())
+                .body(problemDetail);
+    }
+
+    // Doesn't clear the cookies: the request that won may already have set the new ones
+    @ExceptionHandler(RefreshTokenSupersededException.class)
+    public ResponseEntity<ProblemDetail> handleRefreshTokenSuperseded(RefreshTokenSupersededException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        problemDetail.setTitle("Refresh token superseded");
+        problemDetail.setType(URI.create("/errors/refresh-token-superseded"));
+        problemDetail.setProperty("timestamp", Instant.now());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problemDetail);
     }
 }

@@ -26,8 +26,8 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MealPlan> getUserMealPlans(String email) {
-        return mealPlanDBRepository.findByUser_Email(email)
+    public List<MealPlan> getUserMealPlans(Long userId) {
+        return mealPlanDBRepository.findByUser_Id(userId)
                 .stream()
                 .map(mealPlanEntityMapper::toDomain)
                 .toList();
@@ -35,16 +35,16 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public MealPlan findByIdAndUserEmail(Long mealPlanId, String userEmail) {
-        return mealPlanDBRepository.findByIdAndUser_Email(mealPlanId, userEmail)
+    public MealPlan findByIdAndUserId(Long mealPlanId, Long userId) {
+        return mealPlanDBRepository.findByIdAndUser_Id(mealPlanId, userId)
                 .map(mealPlanEntityMapper::toDomain)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Meal plan not found"));
     }
 
     @Override
     @Transactional
-    public MealPlan save(String email, MealPlan mealPlan) {
-        MealPlanEntity existing = mealPlanDBRepository.findByIdAndUser_Email(mealPlan.getId(), email)
+    public MealPlan save(Long userId, MealPlan mealPlan) {
+        MealPlanEntity existing = mealPlanDBRepository.findByIdAndUser_Id(mealPlan.getId(), userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Meal plan not found"));
 
         existing.setName(mealPlan.getName());
@@ -55,9 +55,9 @@ public class MealPlanRepositoryImpl implements MealPlanRepository {
 
     @Override
     @Transactional
-    public MealPlan addMealPlanToUser(String email, MealPlan request) {
-        UserEntity foundUser = userDBRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException(email));
+    public MealPlan addMealPlanToUser(Long userId, MealPlan request) {
+        UserEntity foundUser = userDBRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         List<DetailedRecipeEntity> resolvedMeals = request.getMeals()
                 .stream()

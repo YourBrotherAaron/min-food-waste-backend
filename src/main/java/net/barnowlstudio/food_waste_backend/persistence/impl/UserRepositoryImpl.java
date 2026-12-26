@@ -30,4 +30,16 @@ public class UserRepositoryImpl implements UserRepository {
         return userDBRepository.findByEmail(email)
                 .map(userMapper::entityToDomain);
     }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userDBRepository.findById(id)
+                .map(userMapper::entityToDomain);
+    }
+
+    @Override
+    public Optional<User> findByIdForUpdate(Long id) {
+        return userDBRepository.findByIdForUpdate(id)
+                .map(userMapper::entityToDomain);
+    }
 }

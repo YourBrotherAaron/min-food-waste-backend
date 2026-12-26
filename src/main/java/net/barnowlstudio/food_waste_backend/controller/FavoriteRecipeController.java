@@ -4,7 +4,7 @@ package net.barnowlstudio.food_waste_backend.controller;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.business.FavoriteRecipeService;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
-import net.barnowlstudio.food_waste_backend.domain.UserPrincipal;
+import net.barnowlstudio.food_waste_backend.config.security.AuthenticatedUser;
 import net.barnowlstudio.food_waste_backend.dto.DetailedRecipeDTO;
 import net.barnowlstudio.food_waste_backend.mapper.DetailedRecipeMapper;
 import org.springframework.http.ResponseEntity;
@@ -25,10 +25,10 @@ public class FavoriteRecipeController {
 
     @GetMapping("/me")
     public ResponseEntity<List<DetailedRecipeDTO>> getFavorites(
-            @AuthenticationPrincipal UserPrincipal principal
+            @AuthenticationPrincipal AuthenticatedUser user
             ) {
         List<DetailedRecipe> responses =  favoriteRecipeService.getFavorites(
-                principal.getUsername()
+                user.id()
         );
 
         return ResponseEntity.ok(
@@ -40,20 +40,20 @@ public class FavoriteRecipeController {
 
     @PostMapping("/{externalId}")
     public ResponseEntity<DetailedRecipeDTO> addFavorite(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable Long externalId
     ) {
-        DetailedRecipe response = favoriteRecipeService.addFavorite(principal.getUsername(), externalId);
+        DetailedRecipe response = favoriteRecipeService.addFavorite(user.id(), externalId);
 
         return ResponseEntity.ok(detailedRecipeMapper.toDTO(response));
     }
 
     @DeleteMapping("{externalId}")
     public ResponseEntity<Void> removeFavorite(
-            @AuthenticationPrincipal UserPrincipal principal,
+            @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable Long externalId
     ) {
-        favoriteRecipeService.removeFavorite(principal.getUsername(), externalId);
+        favoriteRecipeService.removeFavorite(user.id(), externalId);
         return ResponseEntity.noContent().build();
     }
 

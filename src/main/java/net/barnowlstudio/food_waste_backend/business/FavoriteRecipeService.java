@@ -5,7 +5,7 @@ import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import java.util.List;
 
 public interface FavoriteRecipeService {
-    List<DetailedRecipe> getFavorites(String email);
-    DetailedRecipe addFavorite(String email, Long externalRecipeId);
-    void removeFavorite(String email, Long externalRecipeId);
+    List<DetailedRecipe> getFavorites(Long userId);
+    DetailedRecipe addFavorite(Long userId, Long externalRecipeId);
+    void removeFavorite(Long userId, Long externalRecipeId);
 }

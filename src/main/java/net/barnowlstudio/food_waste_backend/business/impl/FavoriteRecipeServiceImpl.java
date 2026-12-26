@@ -20,25 +20,25 @@ public class FavoriteRecipeServiceImpl implements FavoriteRecipeService {
     private final SpoonacularService spoonacularService;
 
     @Override
-    public List<DetailedRecipe> getFavorites(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public List<DetailedRecipe> getFavorites(Long userId) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
 
-        return favoriteRepository.getFavorites(email);
+        return favoriteRepository.getFavorites(userId);
     }
 
     @Override
-    public DetailedRecipe addFavorite(String email, Long externalRecipeId) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public DetailedRecipe addFavorite(Long userId, Long externalRecipeId) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
 
         if (externalRecipeId == null || externalRecipeId < 1) {
             throw new IllegalArgumentException("External recipe id has to be a valid number");
         }
 
-        if (favoriteRepository.isFavorited(email, externalRecipeId)) {
+        if (favoriteRepository.isFavorited(userId, externalRecipeId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Recipe already favorited");
         }
 
@@ -48,22 +48,22 @@ public class FavoriteRecipeServiceImpl implements FavoriteRecipeService {
             recipe = spoonacularService.getBulkRecipesByIds(List.of(externalRecipeId)).getFirst();
         }
 
-        return favoriteRepository.addFavorite(email, recipe);
+        return favoriteRepository.addFavorite(userId, recipe);
     }
 
     @Override
-    public void removeFavorite(String email, Long externalRecipeId) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be blank");
+    public void removeFavorite(Long userId, Long externalRecipeId) {
+        if (userId == null || userId < 1) {
+            throw new IllegalArgumentException("User id must be greater than 0");
         }
         if (externalRecipeId == null || externalRecipeId < 1) {
             throw new IllegalArgumentException("External recipe id has to be a valid number");
         }
 
-        if (!favoriteRepository.isFavorited(email, externalRecipeId)) {
+        if (!favoriteRepository.isFavorited(userId, externalRecipeId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Favorite not found");
         }
 
-        favoriteRepository.removeFavorite(email, externalRecipeId);
+        favoriteRepository.removeFavorite(userId, externalRecipeId);
     }
 }
