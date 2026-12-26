@@ -1,0 +1,9 @@
+# Test inbox for local development: catches every email the app sends, nothing is really delivered.
+# Start: docker compose -f docker-compose.dev.yml up -d    Read the emails: http://localhost:8025
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34
+    container_name: foodieplanner-mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"

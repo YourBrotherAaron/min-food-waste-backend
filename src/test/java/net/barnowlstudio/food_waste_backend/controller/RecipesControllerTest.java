@@ -1,13 +1,10 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import net.barnowlstudio.food_waste_backend.AbstractIntegrationTest;
 import net.barnowlstudio.food_waste_backend.business.SpoonacularService;
-import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -16,7 +13,6 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,18 +24,8 @@ class RecipesControllerTest extends AbstractIntegrationTest {
     @MockitoBean
     private SpoonacularService spoonacularService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
     private Cookie registerAndGetCookie(String email) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest(email, "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        return result.getResponse().getCookie("access_token");
+        return signUp(mockMvc, email).getCookie("access_token");
     }
 
     @Test

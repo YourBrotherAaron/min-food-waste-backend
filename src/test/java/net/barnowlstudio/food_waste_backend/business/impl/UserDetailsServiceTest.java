@@ -69,4 +69,12 @@ class UserDetailsServiceTest {
         verify(userRepository).findByEmail(email);
     }
 
+
+    @Test
+    void loadUserByUsername_ShouldThrowUsernameNotFoundException_WhenSignupWasNeverFinished() {
+        String email = "unfinished@email.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(User.builder().id(1L).email(email).build()));
+
+        assertThrows(UsernameNotFoundException.class, () -> userDetailsService.loadUserByUsername(email));
+    }
 }

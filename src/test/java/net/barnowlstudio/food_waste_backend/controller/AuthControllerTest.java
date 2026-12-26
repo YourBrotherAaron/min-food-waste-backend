@@ -1,12 +1,16 @@
 package net.barnowlstudio.food_waste_backend.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import net.barnowlstudio.food_waste_backend.AbstractIntegrationTest;
-import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.SignupRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.VerifyEmailRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -31,139 +36,93 @@ class AuthControllerTest extends AbstractIntegrationTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    void register_ShouldReturn200AndSetCookies_WhenRequestIsValid() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk())
-                .andReturn();
+    void register_ShouldReturn202WithoutASession_AndSendALink() throws Exception {
+        MockHttpServletResponse response = register("test@email.com");
 
-        Cookie cookie = result.getResponse().getCookie("access_token");
-        assertNotNull(cookie);
-        assertTrue(cookie.isHttpOnly());
+        assertEquals("", response.getContentAsString());
+        assertNull(response.getHeader("Set-Cookie"));
+        assertEquals("test@email.com", lastEmail().to());
+        assertTrue(lastEmail().body().contains("http://localhost:3060/verify-email#token="));
     }
 
     @Test
-    void register_ShouldReturnBodyWithoutToken_WhenRequestIsValid() throws Exception {
+    void register_ShouldAnswerTheSame_WhenEmailAlreadyHasAnAccount() throws Exception {
+        signUp(mockMvc, "test@email.com");
+
+        MockHttpServletResponse response = register("test@email.com");
+
+        assertEquals("", response.getContentAsString());
+        assertNull(response.getHeader("Set-Cookie"));
+        assertEquals("You already have an account", lastEmail().subject());
+        assertFalse(lastEmail().body().contains("token"));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "invalidEmail"})
+    void register_ShouldReturn400_WhenEmailIsInvalid(String invalidEmail) throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("test@email.com"))
-                .andExpect(jsonPath("$.name").value("Test User"))
-                .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.token").doesNotExist());
+                        .content(objectMapper.writeValueAsString(new SignupRequest(invalidEmail))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Bad request"));
+
+        assertEquals(0, emailCount());
     }
 
     @Test
-    void register_ShouldReturn409AndNotSetCookie_WhenEmailAlreadyExists() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk());
+    void verifyEmail_ShouldSignIn_AndReturnTheUserWithoutToken() throws Exception {
+        MockHttpServletResponse response = signUp(mockMvc, "test@email.com");
 
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("Duplicate email"))
-                .andReturn();
-
-        assertNull(result.getResponse().getCookie("access_token"));
+        assertTrue(response.getCookie("access_token").isHttpOnly());
+        assertTrue(response.getCookie("refresh_token").isHttpOnly());
+        JsonNode body = objectMapper.readTree(response.getContentAsString());
+        assertEquals("test@email.com", body.get("email").asText());
+        assertEquals("Test User", body.get("name").asText());
+        assertTrue(body.has("id"));
+        assertFalse(body.has("token"));
     }
 
     @Test
-    void register_ShouldReturn400AndNotSetCookie_WhenEmailFormatIsInvalid() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("invalidEmail", "Test User", "Password1!", "Password1!")
-                        )))
+    void verifyEmail_ShouldReturn400AndNotSetCookies_WhenTheLinkIsUnknown() throws Exception {
+        mockMvc.perform(verifyEmail("unknown", "Test User", PASSWORD, PASSWORD))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad request"))
-                .andReturn();
+                .andExpect(jsonPath("$.title").value("Invalid verification token"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+    }
 
-        assertNull(result.getResponse().getCookie("access_token"));
+    @ParameterizedTest
+    @CsvSource({
+            "'', Password1!, Password1!",
+            "' ', Password1!, Password1!",
+            "Test User, '', ''",
+            "Test User, short, short",
+            "Test User, Password1!, Password2!"
+    })
+    void verifyEmail_ShouldReturn400AndKeepTheLinkWorking_WhenTheFormIsInvalid(
+            String name, String password, String confirmPassword) throws Exception {
+        register("test@email.com");
+        String token = tokenIn(lastEmail());
+
+        mockMvc.perform(verifyEmail(token, name, password, confirmPassword))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Bad request"));
+
+        mockMvc.perform(verifyEmail(token, "Test User", PASSWORD, PASSWORD)).andExpect(status().isOk());
     }
 
     @Test
-    void register_ShouldReturn400AndNotSetCookie_WhenPasswordsDoNotMatch() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
+    void confirmEmailChange_ShouldReturn400_WhenTheLinkIsUnknown() throws Exception {
+        mockMvc.perform(post("/api/auth/confirm-email-change")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password2!")
-                        )))
+                        .content(objectMapper.writeValueAsString(new ConfirmEmailChangeRequest("unknown"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad request"))
-                .andReturn();
-
-        assertNull(result.getResponse().getCookie("access_token"));
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" "})
-    void register_ShouldReturn400AndNotSetCookie_WhenNameIsBlank(String invalidName) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", invalidName, "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad request"))
-                .andReturn();
-
-        assertNull(result.getResponse().getCookie("access_token"));
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" "})
-    void register_ShouldReturn400AndNotSetCookie_WhenEmailIsBlank(String invalidEmail) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest(invalidEmail, "testName", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad request"))
-                .andReturn();
-
-        assertNull(result.getResponse().getCookie("access_token"));
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" "})
-    void register_ShouldReturn400AndNotSetCookie_WhenPasswordsIsBlank(String invalidPassword) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "testName", invalidPassword, invalidPassword)
-                        )))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad request"))
-                .andReturn();
-
-        assertNull(result.getResponse().getCookie("access_token"));
+                .andExpect(jsonPath("$.title").value("Invalid verification token"));
     }
 
     @Test
     void login_ShouldReturn200AndSetCookie_WhenCredentialsAreValid() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk());
+        signUp(mockMvc, "test@email.com");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -182,12 +141,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
     @Test
     void login_ShouldNotSetCookie_WhenPasswordIsIncorrect() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk());
+        signUp(mockMvc, "test@email.com");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -240,19 +194,25 @@ class AuthControllerTest extends AbstractIntegrationTest {
         assertTrue(cookie.isHttpOnly());
     }
 
-    private MockHttpServletResponse register() throws Exception {
+    private MockHttpServletResponse register(String email) throws Exception {
         return mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest("test@email.com", "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk())
+                        .content(objectMapper.writeValueAsString(new SignupRequest(email))))
+                .andExpect(status().isAccepted())
                 .andReturn().getResponse();
+    }
+
+    private MockHttpServletRequestBuilder verifyEmail(
+            String token, String name, String password, String confirmPassword) throws Exception {
+        return post("/api/auth/verify-email")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                        new VerifyEmailRequest(token, name, password, confirmPassword)));
     }
 
     @Test
     void login_ShouldStillWork_WhenTheBrowserSendsAnInvalidAccessToken() throws Exception {
-        register();
+        signUp(mockMvc, "test@email.com");
 
         mockMvc.perform(post("/api/auth/login")
                         .cookie(new Cookie("access_token", "expired-or-broken"))
@@ -269,7 +229,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
     @Test
     void refresh_ShouldReturnTheUserAndNewCookies_WithoutAnAccessToken() throws Exception {
-        Cookie refreshToken = register().getCookie("refresh_token");
+        Cookie refreshToken = signUp(mockMvc, "test@email.com").getCookie("refresh_token");
 
         MockHttpServletResponse response = mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken))
                 .andExpect(status().isOk())
@@ -283,7 +243,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
     @Test
     void refresh_ShouldReturn409AndKeepTheCookies_WhenAnotherTabJustRefreshed() throws Exception {
-        Cookie refreshToken = register().getCookie("refresh_token");
+        Cookie refreshToken = signUp(mockMvc, "test@email.com").getCookie("refresh_token");
         mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken)).andExpect(status().isOk());
 
         mockMvc.perform(post("/api/auth/refresh").cookie(refreshToken))
@@ -306,7 +266,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
     @Test
     void logout_ShouldEndTheSessionOnTheServer() throws Exception {
-        Cookie refreshToken = register().getCookie("refresh_token");
+        Cookie refreshToken = signUp(mockMvc, "test@email.com").getCookie("refresh_token");
 
         mockMvc.perform(post("/api/auth/logout").cookie(refreshToken))
                 .andExpect(status().isOk())

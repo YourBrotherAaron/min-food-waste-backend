@@ -10,7 +10,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Opens a new session after a register, login or password change. */
+/** Opens a new session after a sign-up, login or password change. */
 @Component
 @RequiredArgsConstructor
 public class AuthSessionFactory {
@@ -25,8 +25,9 @@ public class AuthSessionFactory {
     @Transactional
     public AuthSession openFor(User user) {
         User current = userRepository.findByIdForUpdate(user.getId())
+                .filter(User::isEmailVerified)
                 .filter(locked -> locked.getPassword().equals(user.getPassword()))
-                .orElseThrow(() -> new BadCredentialsException("Password changed during login"));
+                .orElseThrow(() -> new BadCredentialsException("Account changed during login"));
 
         return new AuthSession(
                 current,
