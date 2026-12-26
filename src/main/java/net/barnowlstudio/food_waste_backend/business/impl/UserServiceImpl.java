@@ -1,9 +1,9 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
 import lombok.RequiredArgsConstructor;
-import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
+import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
 import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static net.barnowlstudio.food_waste_backend.domain.User.normalizeEmail;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -20,6 +22,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
     private final AuthSessionFactory authSessionFactory;
+    private final EmailVerificationService emailVerificationService;
 
     @Override
     public User getUserById(Long userId) {
@@ -35,19 +38,15 @@ public class UserServiceImpl implements UserService {
         User existing = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
-        if (!existing.getEmail().equals(newEmail)
-                && userRepository.findByEmail(newEmail).isPresent()) {
-            throw new DuplicateEmailException(newEmail);
+        User saved = userRepository.save(existing.toBuilder()
+                .name(newName != null ? newName : existing.getName())
+                .build());
+
+        if (newEmail != null && !normalizeEmail(newEmail).equals(existing.getEmail())) {
+            emailVerificationService.requestEmailChange(saved, newEmail);
         }
 
-        User updated = User.builder()
-                .id(existing.getId())
-                .email(newEmail != null ? newEmail : existing.getEmail())
-                .name(newName != null ? newName : existing.getName())
-                .password(existing.getPassword())
-                .build();
-
-        return userRepository.save(updated);
+        return saved;
     }
 
     @Override
@@ -60,14 +59,11 @@ public class UserServiceImpl implements UserService {
             throw new IncorrectPasswordException();
         }
 
-        User updated = User.builder()
-                .id(existing.getId())
-                .email(existing.getEmail())
-                .name(existing.getName())
+        User saved = userRepository.save(existing.toBuilder()
                 .password(passwordEncoder.encode(newPassword))
-                .build();
-
-        User saved = userRepository.save(updated);
+                .build());
+        // Whoever had a stolen session could also have asked for a different email
+        emailVerificationService.cancelEmailChange(userId);
         refreshTokenService.revokeAllForUser(userId);
 
         return authSessionFactory.openFor(saved);

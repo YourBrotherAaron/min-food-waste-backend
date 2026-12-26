@@ -39,8 +39,6 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class RefreshTokenServiceTest extends AbstractIntegrationTest {
-    private static final String PASSWORD = "Password1!";
-
     @Autowired private RefreshTokenService refreshTokenService;
     @Autowired private AuthService authService;
     @Autowired private UserService userService;
@@ -59,6 +57,7 @@ class RefreshTokenServiceTest extends AbstractIntegrationTest {
                 .email(UUID.randomUUID() + "@email.com")
                 .name("Test User")
                 .password(passwordEncoder.encode(PASSWORD))
+                .emailVerifiedAt(Instant.now())
                 .build());
     }
 

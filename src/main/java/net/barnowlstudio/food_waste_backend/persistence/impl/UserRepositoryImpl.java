@@ -26,6 +26,16 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public void createIfNew(String email) {
+        userDBRepository.createIfNew(email);
+    }
+
+    @Override
+    public void deleteUnfinishedByEmail(String email) {
+        userDBRepository.deleteUnfinishedByEmail(email);
+    }
+
+    @Override
     public Optional<User> findByEmail(String email) {
         return userDBRepository.findByEmail(email)
                 .map(userMapper::entityToDomain);

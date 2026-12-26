@@ -6,6 +6,9 @@ import java.util.Optional;
 
 public interface UserRepository {
     User save(User user);
+    /** Creates an account with only an email, unless the address already has one. */
+    void createIfNew(String email);
+    void deleteUnfinishedByEmail(String email);
     Optional<User> findByEmail(String email);
     Optional<User> findById(Long id);
 

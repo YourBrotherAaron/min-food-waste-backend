@@ -1,8 +1,8 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
-import net.barnowlstudio.food_waste_backend.Exceptions.DuplicateEmailException;
 import net.barnowlstudio.food_waste_backend.Exceptions.IncorrectPasswordException;
 import net.barnowlstudio.food_waste_backend.Exceptions.UserNotFoundException;
+import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
 import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.domain.IssuedRefreshToken;
@@ -40,6 +40,9 @@ class UserServiceTest {
 
     @Mock
     private AuthSessionFactory authSessionFactory;
+
+    @Mock
+    private EmailVerificationService emailVerificationService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -92,8 +95,9 @@ class UserServiceTest {
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        User response = userService.updateUser(1L, existing.getEmail(), "updatedName");
+        User response = userService.updateUser(1L, " USER@email.com", "updatedName");
 
+        verifyNoInteractions(emailVerificationService);
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
         assertEquals(existing.getId(), captor.getValue().getId());
@@ -104,11 +108,10 @@ class UserServiceTest {
     }
 
     @Test
-    void updateUser_ShouldUpdateSuccessfully_WhenEmailIsChangedAndNotTaken() {
+    void updateUser_ShouldUpdateSuccessfully_ButKeepTheEmail_UntilTheNewOneIsConfirmed() {
         User existing = users.get(1L);
         String newEmail = "new@email.com";
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         User response = userService.updateUser(1L, newEmail, "updatedName");
@@ -116,17 +119,17 @@ class UserServiceTest {
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
         assertEquals(existing.getId(), captor.getValue().getId());
-        assertEquals(newEmail, captor.getValue().getEmail());
+        assertEquals(existing.getEmail(), captor.getValue().getEmail());
         assertEquals("updatedName", captor.getValue().getName());
         assertEquals(existing.getPassword(), captor.getValue().getPassword());
         assertEquals(captor.getValue(), response);
+        verify(emailVerificationService).requestEmailChange(captor.getValue(), newEmail);
     }
 
     @Test
     void updateUser_ShouldKeepExistingEmail_WhenNewEmailIsNull() {
         User existing = users.get(1L);
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail(null)).thenReturn(Optional.empty());
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         userService.updateUser(1L, null, "updatedName");
@@ -160,21 +163,6 @@ class UserServiceTest {
     }
 
     @Test
-    void updateUser_ShouldThrowDuplicateEmailException_WhenNewEmailIsTaken() {
-        User existing = users.get(1L);
-        User otherUser = users.get(2L);
-        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.findByEmail(otherUser.getEmail())).thenReturn(Optional.of(otherUser));
-
-        String otherEmail = otherUser.getEmail();
-
-        assertThrows(DuplicateEmailException.class,
-                () -> userService.updateUser(1L, otherEmail, "name"));
-
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
     void changePassword_ShouldUpdateSuccessfully_WhenCurrentPasswordIsCorrect() {
         User existing = users.get(1L);
         String rawCurrentPassword = "plainPassword";
@@ -195,6 +183,7 @@ class UserServiceTest {
         inOrder.verify(refreshTokenService).revokeAllForUser(1L);
         inOrder.verify(authSessionFactory).openFor(any());
         assertEquals(newSession, response);
+        verify(emailVerificationService).cancelEmailChange(1L);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());

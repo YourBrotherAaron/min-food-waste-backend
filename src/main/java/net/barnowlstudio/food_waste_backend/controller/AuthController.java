@@ -4,10 +4,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.InvalidRefreshTokenException;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
+import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
 import net.barnowlstudio.food_waste_backend.config.security.AuthCookieFactory;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
-import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.SignupRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.VerifyEmailRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +27,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final EmailVerificationService emailVerificationService;
     private final AuthCookieFactory authCookieFactory;
     private final AuthSessionResponses authSessionResponses;
 
+    /** Always 202: the answer must not show which addresses have an account. Also used to send the email again. */
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody CreateUserRequest request) {
-        AuthSession session = authService.register(request.getEmail(), request.getName(), request.getPassword());
+    public ResponseEntity<Void> register(@Valid @RequestBody SignupRequest request) {
+        emailVerificationService.requestSignup(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<AuthResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        AuthSession session = emailVerificationService.completeSignup(
+                request.getToken(), request.getName(), request.getPassword());
         return authSessionResponses.signedIn(session);
+    }
+
+    // Works without being logged in: the link may be opened on another device
+    @PostMapping("/confirm-email-change")
+    public ResponseEntity<Void> confirmEmailChange(@Valid @RequestBody ConfirmEmailChangeRequest request) {
+        emailVerificationService.confirmEmailChange(request.token());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")

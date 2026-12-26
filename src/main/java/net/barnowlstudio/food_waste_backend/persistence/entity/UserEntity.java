@@ -2,6 +2,7 @@ package net.barnowlstudio.food_waste_backend.persistence.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import java.time.Instant;
 import lombok.*;
 
 @Data
@@ -20,11 +21,9 @@ public class UserEntity {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @NotBlank
-    @Column(nullable = false)
     private String name;
 
-    @NotBlank
-    @Column(nullable = false)
     private String password;
+
+    private Instant emailVerifiedAt;
 }

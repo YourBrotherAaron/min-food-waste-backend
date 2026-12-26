@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import net.barnowlstudio.food_waste_backend.AbstractIntegrationTest;
 import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
-import net.barnowlstudio.food_waste_backend.dto.request.CreateUserRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUserRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,15 +28,7 @@ class UserControllerTest extends AbstractIntegrationTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private Cookie registerAndGetCookie(String email) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                new CreateUserRequest(email, "Test User", "Password1!", "Password1!")
-                        )))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        return result.getResponse().getCookie("access_token");
+        return signUp(mockMvc, email).getCookie("access_token");
     }
 
     @Test
@@ -56,7 +49,7 @@ class UserControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void updateUser_ShouldReturn200AndKeepTheUserLoggedIn_WhenEmailChanges() throws Exception {
+    void updateUser_ShouldChangeTheNameNow_AndTheEmailOnlyAfterConfirming() throws Exception {
         Cookie cookie = registerAndGetCookie("test@email.com");
 
         mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
@@ -65,9 +58,15 @@ class UserControllerTest extends AbstractIntegrationTest {
                                 new UpdateUserRequest("new@email.com", "New Name")
                         )))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("new@email.com"))
-                .andExpect(jsonPath("$.name").value("New Name"))
-                .andExpect(jsonPath("$.token").doesNotExist());
+                .andExpect(jsonPath("$.email").value("test@email.com"))
+                .andExpect(jsonPath("$.name").value("New Name"));
+
+        mockMvc.perform(post("/api/auth/confirm-email-change")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new ConfirmEmailChangeRequest(tokenIn(lastEmail()))
+                        )))
+                .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/users/me").cookie(cookie))
                 .andExpect(status().isOk())
@@ -75,7 +74,7 @@ class UserControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void updateUser_ShouldReturn409_WhenNewEmailAlreadyExists() throws Exception {
+    void updateUser_ShouldNotShowThatAnEmailIsTaken() throws Exception {
         registerAndGetCookie("taken@email.com");
         Cookie cookie = registerAndGetCookie("test@email.com");
 
@@ -84,8 +83,10 @@ class UserControllerTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(
                                 new UpdateUserRequest("taken@email.com", "New Name")
                         )))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("Duplicate email"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("test@email.com"));
+
+        assertEquals("You already have an account", lastEmail().subject());
     }
 
     @Test
