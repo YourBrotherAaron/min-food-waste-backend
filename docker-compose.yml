@@ -14,8 +14,9 @@ services:
   backend:
     image: foodieplanner-backend:latest
     container_name: foodieplanner-backend
+    # Only this machine: visitors have to go through nginx, which sets the address for the rate limits
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: prod
       JWT_SECRET: ${JWT_SECRET}
