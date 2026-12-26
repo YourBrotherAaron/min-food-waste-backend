@@ -1,7 +1,7 @@
 # Email setup
 
-Foodie Planner sends an email when someone signs up or changes their email address. The app uses plain SMTP, so
-switching to another provider only means changing settings.
+Foodie Planner sends an email when someone signs up, changes their email address or forgets their password. The app
+uses plain SMTP, so switching to another provider only means changing settings.
 
 ## On your own computer
 

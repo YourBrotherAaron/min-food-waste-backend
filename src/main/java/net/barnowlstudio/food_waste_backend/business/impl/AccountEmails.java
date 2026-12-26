@@ -41,6 +41,20 @@ public class AccountEmails {
                 """.formatted(emailProperties.frontendUrl(), rawToken));
     }
 
+    public EmailMessage resetPassword(String to, String rawToken) {
+        return new EmailMessage(to, "Choose a new password", """
+                Hello,
+
+                To choose a new password for your Foodie Planner account, open this link:
+                %s/reset-password#token=%s
+
+                The link works once and for 1 hour. If you didn't ask for this, you can ignore this email:
+                your password hasn't changed.
+
+                Foodie Planner
+                """.formatted(emailProperties.frontendUrl(), rawToken));
+    }
+
     public EmailMessage alreadyRegistered(String to) {
         return new EmailMessage(to, "You already have an account", """
                 Hello,

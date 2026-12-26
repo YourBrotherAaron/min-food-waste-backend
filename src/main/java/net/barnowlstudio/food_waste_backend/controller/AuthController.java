@@ -5,10 +5,13 @@ import lombok.RequiredArgsConstructor;
 import net.barnowlstudio.food_waste_backend.Exceptions.InvalidRefreshTokenException;
 import net.barnowlstudio.food_waste_backend.business.AuthService;
 import net.barnowlstudio.food_waste_backend.business.EmailVerificationService;
+import net.barnowlstudio.food_waste_backend.business.PasswordResetService;
 import net.barnowlstudio.food_waste_backend.config.security.AuthCookieFactory;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ForgotPasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.LoginRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.ResetPasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.SignupRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.VerifyEmailRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
@@ -28,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final AuthService authService;
     private final EmailVerificationService emailVerificationService;
+    private final PasswordResetService passwordResetService;
     private final AuthCookieFactory authCookieFactory;
     private final AuthSessionResponses authSessionResponses;
 
@@ -50,6 +54,19 @@ public class AuthController {
     public ResponseEntity<Void> confirmEmailChange(@Valid @RequestBody ConfirmEmailChangeRequest request) {
         emailVerificationService.confirmEmailChange(request.token());
         return ResponseEntity.noContent().build();
+    }
+
+    /** Always 202: the answer must not show which addresses have an account. Also used to send the email again. */
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<AuthResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        AuthSession session = passwordResetService.resetPassword(request.getToken(), request.getPassword());
+        return authSessionResponses.signedIn(session);
     }
 
     @PostMapping("/login")
