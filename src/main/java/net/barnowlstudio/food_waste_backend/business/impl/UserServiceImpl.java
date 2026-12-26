@@ -36,15 +36,21 @@ public class UserServiceImpl implements UserService {
     // password change that happens at the same moment
     @Override
     @Transactional
-    public User updateUser(Long userId, String newEmail, String newName) {
+    public User updateUser(Long userId, String newEmail, String newName, String currentPassword) {
         User existing = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
+
+        boolean emailChanges = newEmail != null && !normalizeEmail(newEmail).equals(existing.getEmail());
+        // With only a stolen session, someone could otherwise take over the account through "forgot password"
+        if (emailChanges) {
+            requirePassword(existing, currentPassword);
+        }
 
         User saved = userRepository.save(existing.toBuilder()
                 .name(newName != null ? newName : existing.getName())
                 .build());
 
-        if (newEmail != null && !normalizeEmail(newEmail).equals(existing.getEmail())) {
+        if (emailChanges) {
             emailVerificationService.requestEmailChange(saved, newEmail);
         }
 
@@ -57,9 +63,7 @@ public class UserServiceImpl implements UserService {
         User existing = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
-        if (!passwordEncoder.matches(currentPassword, existing.getPassword())) {
-            throw new IncorrectPasswordException();
-        }
+        requirePassword(existing, currentPassword);
 
         User saved = userRepository.save(existing.toBuilder()
                 .password(passwordEncoder.encode(newPassword))
@@ -70,5 +74,11 @@ public class UserServiceImpl implements UserService {
         refreshTokenService.revokeAllForUser(userId);
 
         return authSessionFactory.openFor(saved);
+    }
+
+    private void requirePassword(User user, String password) {
+        if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new IncorrectPasswordException();
+        }
     }
 }

@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import net.barnowlstudio.food_waste_backend.validation.annotation.FieldMatch;
+import net.barnowlstudio.food_waste_backend.validation.annotation.MaxBytes;
 
 @Data
 @Builder
@@ -18,7 +19,8 @@ public class ResetPasswordRequest {
     private String token;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, max = 72, message = "Password must be between 6 and 72 characters long")
+    @Size(min = 6, message = "Password must be at least 6 characters long")
+    @MaxBytes(value = MaxBytes.BCRYPT_LIMIT, message = "Password is too long")
     private String password;
 
     @NotBlank(message = "Confirm password is required")

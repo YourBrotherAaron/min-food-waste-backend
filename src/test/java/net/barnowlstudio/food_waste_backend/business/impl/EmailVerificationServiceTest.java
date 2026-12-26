@@ -177,7 +177,7 @@ class EmailVerificationServiceTest extends AbstractIntegrationTest {
     void emailChange_ShouldKeepTheOldAddress_UntilTheNewOneIsConfirmed() {
         User user = verifiedUser(EMAIL);
 
-        User updated = userService.updateUser(user.getId(), NEW_EMAIL, "Jane");
+        User updated = userService.updateUser(user.getId(), NEW_EMAIL, "Jane", PASSWORD);
         assertEquals(EMAIL, updated.getEmail());
         assertDoesNotThrow(() -> authService.login(EMAIL, PASSWORD));
         assertEquals(NEW_EMAIL, lastEmail().to());
@@ -186,6 +186,22 @@ class EmailVerificationServiceTest extends AbstractIntegrationTest {
 
         assertEquals(user.getId(), authService.login(NEW_EMAIL, PASSWORD).user().getId());
         assertThrows(BadCredentialsException.class, () -> authService.login(EMAIL, PASSWORD));
+    }
+
+    @Test
+    void emailChange_ShouldTellTheOldAddress_OnceItIsConfirmed() {
+        User user = verifiedUser(EMAIL);
+        String token = requestEmailChange(user, NEW_EMAIL);
+        long emailsBefore = emailCount();
+
+        emailVerificationService.confirmEmailChange(token);
+
+        assertEquals(emailsBefore + 1, emailCount());
+        assertEquals(EMAIL, lastEmail().to());
+        assertEquals("Your email address was changed", lastEmail().subject());
+        assertFalse(lastEmail().body().contains("http"));
+        assertFalse(lastEmail().body().contains(NEW_EMAIL));
+        verify(emailSender, timeout(5000)).send(lastEmail());
     }
 
     @Test
@@ -207,6 +223,7 @@ class EmailVerificationServiceTest extends AbstractIntegrationTest {
 
         assertThrows(DuplicateEmailException.class, () -> emailVerificationService.confirmEmailChange(token));
 
+        assertNotEquals("Your email address was changed", lastEmail().subject());
         assertEquals(other.getId(), userRepository.findByEmail(NEW_EMAIL).orElseThrow().getId());
         assertEquals(EMAIL, userRepository.findById(user.getId()).orElseThrow().getEmail());
     }

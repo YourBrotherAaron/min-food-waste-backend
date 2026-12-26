@@ -37,7 +37,8 @@ public class UserController {
             @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody UpdateUserRequest request
     ) {
-        User updated = userService.updateUser(user.id(), request.getEmail(), request.getName());
+        User updated = userService.updateUser(
+                user.id(), request.getEmail(), request.getName(), request.getCurrentPassword());
         return ResponseEntity.ok(userMapper.toAuthResponse(updated));
     }
 

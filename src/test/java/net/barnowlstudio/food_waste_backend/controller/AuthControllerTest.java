@@ -114,6 +114,20 @@ class AuthControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void verifyEmail_ShouldReturn400_OnlyWhenThePasswordIsTooLongForBCrypt() throws Exception {
+        register("test@email.com");
+        String token = tokenIn(lastEmail());
+        String longest = "é".repeat(36); // 72 bytes
+        String tooLong = longest + "a";
+
+        mockMvc.perform(verifyEmail(token, "Test User", tooLong, tooLong))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].message").value("Password is too long"));
+
+        mockMvc.perform(verifyEmail(token, "Test User", longest, longest)).andExpect(status().isOk());
+    }
+
+    @Test
     void confirmEmailChange_ShouldReturn400_WhenTheLinkIsUnknown() throws Exception {
         mockMvc.perform(post("/api/auth/confirm-email-change")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -193,6 +207,21 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Bad request"));
 
         mockMvc.perform(resetPassword(token, "NewPassword1!", "NewPassword1!")).andExpect(status().isOk());
+    }
+
+    @Test
+    void resetPassword_ShouldReturn400_OnlyWhenThePasswordIsTooLongForBCrypt() throws Exception {
+        signUp(mockMvc, "test@email.com");
+        forgotPassword("test@email.com");
+        String token = tokenIn(lastEmail());
+        String longest = "é".repeat(36); // 72 bytes
+        String tooLong = longest + "a";
+
+        mockMvc.perform(resetPassword(token, tooLong, tooLong))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].message").value("Password is too long"));
+
+        mockMvc.perform(resetPassword(token, longest, longest)).andExpect(status().isOk());
     }
 
     @Test

@@ -12,6 +12,9 @@ import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
@@ -99,9 +102,9 @@ class UserServiceTest {
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        User response = userService.updateUser(1L, " USER@email.com", "updatedName");
+        User response = userService.updateUser(1L, " USER@email.com", "updatedName", null);
 
-        verifyNoInteractions(emailVerificationService);
+        verifyNoInteractions(emailVerificationService, passwordEncoder);
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
         assertEquals(existing.getId(), captor.getValue().getId());
@@ -116,9 +119,10 @@ class UserServiceTest {
         User existing = users.get(1L);
         String newEmail = "new@email.com";
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
+        when(passwordEncoder.matches("plainPassword", existing.getPassword())).thenReturn(true);
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        User response = userService.updateUser(1L, newEmail, "updatedName");
+        User response = userService.updateUser(1L, newEmail, "updatedName", "plainPassword");
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -130,13 +134,26 @@ class UserServiceTest {
         verify(emailVerificationService).requestEmailChange(captor.getValue(), newEmail);
     }
 
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "wrongPassword"})
+    void updateUser_ShouldChangeNothing_WhenTheEmailChangesWithoutTheRightPassword(String password) {
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(users.get(1L)));
+
+        assertThrows(IncorrectPasswordException.class,
+                () -> userService.updateUser(1L, "new@email.com", "updatedName", password));
+
+        verify(userRepository, never()).save(any());
+        verifyNoInteractions(emailVerificationService);
+    }
+
     @Test
     void updateUser_ShouldKeepExistingEmail_WhenNewEmailIsNull() {
         User existing = users.get(1L);
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        userService.updateUser(1L, null, "updatedName");
+        userService.updateUser(1L, null, "updatedName", null);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -149,7 +166,7 @@ class UserServiceTest {
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        userService.updateUser(1L, existing.getEmail(), null);
+        userService.updateUser(1L, existing.getEmail(), null, null);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
@@ -161,7 +178,7 @@ class UserServiceTest {
         when(userRepository.findByIdForUpdate(999L)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class,
-                () -> userService.updateUser(999L, "new@email.com", "name"));
+                () -> userService.updateUser(999L, "new@email.com", "name", "plainPassword"));
 
         verify(userRepository, never()).save(any());
     }

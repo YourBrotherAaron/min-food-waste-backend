@@ -120,6 +120,8 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         }
 
         userRepository.save(user.toBuilder().email(token.email()).build());
+        // Skips the cooldown: otherwise asking for another email just before this would hide the notice
+        send(accountEmails.emailChanged(user.getEmail()));
     }
 
     @Override

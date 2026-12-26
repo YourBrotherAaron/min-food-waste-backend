@@ -7,6 +7,9 @@ import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.ConfirmEmailChangeRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUserRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -55,7 +58,7 @@ class UserControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new UpdateUserRequest("new@email.com", "New Name")
+                                new UpdateUserRequest("new@email.com", "New Name", PASSWORD)
                         )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("test@email.com"))
@@ -73,6 +76,41 @@ class UserControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.email").value("new@email.com"));
     }
 
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "WrongPassword1!"})
+    void updateUser_ShouldReturn422AndChangeNothing_WhenTheEmailChangesWithoutTheRightPassword(
+            String password) throws Exception {
+        Cookie cookie = registerAndGetCookie("test@email.com");
+        long emailsBefore = emailCount();
+
+        mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new UpdateUserRequest("new@email.com", "New Name", password)
+                        )))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.title").value("Incorrect password"));
+
+        assertEquals(emailsBefore, emailCount());
+        mockMvc.perform(get("/api/users/me").cookie(cookie))
+                .andExpect(jsonPath("$.name").value("Test User"));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "test@email.com")
+    void updateUser_ShouldChangeOnlyTheName_WithoutAPassword(String email) throws Exception {
+        Cookie cookie = registerAndGetCookie("test@email.com");
+
+        mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateUserRequest(email, "New Name", null))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("test@email.com"))
+                .andExpect(jsonPath("$.name").value("New Name"));
+    }
+
     @Test
     void updateUser_ShouldNotShowThatAnEmailIsTaken() throws Exception {
         registerAndGetCookie("taken@email.com");
@@ -81,7 +119,7 @@ class UserControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new UpdateUserRequest("taken@email.com", "New Name")
+                                new UpdateUserRequest("taken@email.com", "New Name", PASSWORD)
                         )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("test@email.com"));
@@ -89,14 +127,15 @@ class UserControllerTest extends AbstractIntegrationTest {
         assertEquals("You already have an account", lastEmail().subject());
     }
 
-    @Test
-    void updateUser_ShouldReturn400_WhenEmailFormatIsInvalid() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "invalidEmail"})
+    void updateUser_ShouldReturn400_WhenEmailFormatIsInvalid(String invalidEmail) throws Exception {
         Cookie cookie = registerAndGetCookie("test@email.com");
 
         mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new UpdateUserRequest("invalidEmail", "New Name")
+                                new UpdateUserRequest(invalidEmail, "New Name", PASSWORD)
                         )))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Bad request"));
@@ -107,7 +146,7 @@ class UserControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(patch("/api/users/me/update")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new UpdateUserRequest("new@email.com", "New Name")
+                                new UpdateUserRequest("new@email.com", "New Name", PASSWORD)
                         )))
                 .andExpect(status().isUnauthorized());
     }
@@ -149,6 +188,20 @@ class UserControllerTest extends AbstractIntegrationTest {
                         )))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Bad request"));
+    }
+
+    @Test
+    void changePassword_ShouldReturn400_WhenTheNewPasswordIsTooLongForBCrypt() throws Exception {
+        Cookie cookie = registerAndGetCookie("test@email.com");
+        String tooLong = "é".repeat(37); // 74 bytes
+
+        mockMvc.perform(patch("/api/users/me/update-password").cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new ChangePasswordRequest(PASSWORD, tooLong, tooLong)
+                        )))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].message").value("New password is too long"));
     }
 
     @Test
