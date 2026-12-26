@@ -68,4 +68,5 @@ The app logs in to the mail server when it starts. If a setting is wrong, it sto
 
 - Accounts from before email verification have to confirm their address once. After logging in with the right
   password they get a link. Their recipes and week plans stay.
-- An address gets at most one email per minute (`app.email.cooldown`).
+- An address gets at most one email per minute (`app.email.cooldown`), apart from the notice that an email address
+  was changed.

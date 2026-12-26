@@ -13,11 +13,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UpdateUserRequest {
-    @NotBlank(message = "Email is required")
+    // Leave out to keep the current one
     @Email(message = "Email must be a valid email address")
-    @Size(max = 255, message = "Email is too long")
+    @Size(min = 1, max = 255, message = "Email must be between 1 and 255 characters long")
     private String email;
 
     @NotBlank(message = "Name is required")
     private String name;
+
+    // Only needed for a different email
+    private String currentPassword;
 }

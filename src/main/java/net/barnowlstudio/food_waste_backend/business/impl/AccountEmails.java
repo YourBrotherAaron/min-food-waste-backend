@@ -41,6 +41,20 @@ public class AccountEmails {
                 """.formatted(emailProperties.frontendUrl(), rawToken));
     }
 
+    /** Goes to the old address, so it has no link: whoever has that inbox may no longer be the owner. */
+    public EmailMessage emailChanged(String to) {
+        return new EmailMessage(to, "Your email address was changed", """
+                Hello,
+
+                Your Foodie Planner account now uses a different email address. You can no longer log in with this one.
+
+                If that was you, you don't have to do anything. If it wasn't you, let us know:
+                contact@foodieplanner.net
+
+                Foodie Planner
+                """);
+    }
+
     public EmailMessage resetPassword(String to, String rawToken) {
         return new EmailMessage(to, "Choose a new password", """
                 Hello,
