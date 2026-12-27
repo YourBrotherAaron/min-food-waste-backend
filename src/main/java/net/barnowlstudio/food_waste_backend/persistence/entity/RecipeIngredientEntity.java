@@ -11,12 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(
-        name = "recipe_ingredient",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"recipe_id", "ingredient_id"})
-        }
-)
+@Table(name = "recipe_ingredient")
 public class RecipeIngredientEntity {
 
     @Id
@@ -37,4 +32,10 @@ public class RecipeIngredientEntity {
 
     @Column(name = "unit")
     private String unit;
+
+    @Column(name = "metric_amount")
+    private String metricAmount;
+
+    @Column(name = "metric_unit")
+    private String metricUnit;
 }

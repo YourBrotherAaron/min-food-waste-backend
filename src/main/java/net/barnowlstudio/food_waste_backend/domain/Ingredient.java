@@ -14,4 +14,8 @@ public class Ingredient {
     private String name;
     private String amount;
     private String unit;
+
+    // The same amount in grams or millilitres. Things such as eggs and spoons stay as they are.
+    private String metricAmount;
+    private String metricUnit;
 }

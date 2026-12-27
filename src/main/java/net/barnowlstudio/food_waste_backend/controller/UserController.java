@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.config.security.AuthenticatedUser;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.UpdateUnitsRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
 import net.barnowlstudio.food_waste_backend.dto.response.user.GetUserResponse;
@@ -40,6 +41,14 @@ public class UserController {
         User updated = userService.updateUser(
                 user.id(), request.getEmail(), request.getName(), request.getCurrentPassword());
         return ResponseEntity.ok(userMapper.toAuthResponse(updated));
+    }
+
+    @PutMapping("/me/units")
+    public ResponseEntity<AuthResponse> updateUnits(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Valid @RequestBody UpdateUnitsRequest request
+    ) {
+        return ResponseEntity.ok(userMapper.toAuthResponse(userService.updateUnits(user.id(), request.units())));
     }
 
     @PatchMapping("/me/update-password")

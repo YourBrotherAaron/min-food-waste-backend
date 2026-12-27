@@ -21,6 +21,8 @@ public class User {
     private String name;
     private String password;
     private Instant emailVerifiedAt;
+    @Builder.Default
+    private Units units = Units.METRIC;
 
     public boolean isEmailVerified() {
         return emailVerifiedAt != null;
