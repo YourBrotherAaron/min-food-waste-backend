@@ -1,6 +1,10 @@
 package net.barnowlstudio.food_waste_backend.business.impl;
 
+import net.barnowlstudio.food_waste_backend.domain.Cuisine;
+import net.barnowlstudio.food_waste_backend.domain.Diet;
+import net.barnowlstudio.food_waste_backend.domain.Intolerance;
 import net.barnowlstudio.food_waste_backend.domain.Recipe;
+import net.barnowlstudio.food_waste_backend.domain.Taste;
 import net.barnowlstudio.food_waste_backend.mapper.SpoonacularRecipeMapper;
 import net.barnowlstudio.food_waste_backend.domain.DetailedRecipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularComplexSearchResponse;
@@ -20,6 +24,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,11 +47,10 @@ class SpoonacularServiceTest {
     void setUp() {
         spoonacularService = new SpoonacularServiceImpl(restTemplate, spoonacularRecipeMapper);
         ReflectionTestUtils.setField(spoonacularService, "apiKey", "test-api-key");
-        ReflectionTestUtils.setField(spoonacularService, "pageSize", 30);
     }
 
     @Test
-    void getRecipes_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {
+    void getRandomRecipes_ShouldReturnRecipes_WhenSpoonacularReturnsResults() {
         // Arrange
         SpoonacularRecipeResponse recipe = new SpoonacularRecipeResponse();
         recipe.setId(1L);
@@ -60,14 +64,14 @@ class SpoonacularServiceTest {
                 .title("Spaghetti")
                 .build();
 
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
 
         when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<Recipe> result = spoonacularService.getRecipes();
+        List<Recipe> result = spoonacularService.getRandomRecipes(Taste.EMPTY, 30);
 
         // Assert
         assertNotNull(result);
@@ -75,9 +79,7 @@ class SpoonacularServiceTest {
         assertEquals(1L, result.getFirst().getId());
         assertEquals("Spaghetti", result.getFirst().getTitle());
 
-        ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
-        verify(restTemplate).getForObject(urlCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
-        String capturedUrl = urlCaptor.getValue();
+        String capturedUrl = searchedUrl();
 
         assertAll(
                 () -> assertTrue(capturedUrl.contains("/recipes/complexSearch")),
@@ -85,22 +87,22 @@ class SpoonacularServiceTest {
                 () -> assertTrue(capturedUrl.contains("number=30")),
                 () -> assertTrue(capturedUrl.contains("sort=random")),
                 () -> assertTrue(capturedUrl.contains("addRecipeInformation=true")),
-                () -> assertTrue(capturedUrl.contains("type=main+course"))
+                () -> assertTrue(capturedUrl.contains("type=main%20course"))
         );
 
         verify(spoonacularRecipeMapper).toRecipe(recipe);
     }
 
     @Test
-    void getRecipes_ShouldThrowBadGateway_WhenSpoonacularResponseIsNull() {
+    void getRandomRecipes_ShouldThrowBadGateway_WhenSpoonacularResponseIsNull() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(null);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipes()
+                () -> spoonacularService.getRandomRecipes(Taste.EMPTY, 30)
         );
 
         // Assert
@@ -109,18 +111,18 @@ class SpoonacularServiceTest {
     }
 
     @Test
-    void getRecipes_ShouldThrowBadGateway_WhenResultsAreNull() {
+    void getRandomRecipes_ShouldThrowBadGateway_WhenResultsAreNull() {
         // Arrange
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(null);
 
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipes()
+                () -> spoonacularService.getRandomRecipes(Taste.EMPTY, 30)
         );
 
         // Assert
@@ -129,15 +131,15 @@ class SpoonacularServiceTest {
     }
 
     @Test
-    void getRecipes_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
+    void getRandomRecipes_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipes()
+                () -> spoonacularService.getRandomRecipes(Taste.EMPTY, 30)
         );
 
         // Assert
@@ -148,15 +150,15 @@ class SpoonacularServiceTest {
     }
 
     @Test
-    void getRecipes_ShouldThrowBadGateway_WhenSpoonacularReturnsClientErrorOtherThanPaymentRequired() {
+    void getRandomRecipes_ShouldThrowBadGateway_WhenSpoonacularReturnsClientErrorOtherThanPaymentRequired() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenThrow(new HttpClientErrorException(BAD_REQUEST));
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipes()
+                () -> spoonacularService.getRandomRecipes(Taste.EMPTY, 30)
         );
 
         // Assert
@@ -253,13 +255,13 @@ class SpoonacularServiceTest {
     @Test
     void getRecipesByName_ShouldThrowServiceUnavailable_WhenSpoonacularDailyLimitReached() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenThrow(new HttpClientErrorException(PAYMENT_REQUIRED));
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipesByName("pasta")
+                () -> spoonacularService.getRecipesByName("pasta", Taste.EMPTY, 20)
         );
 
         // Assert
@@ -272,13 +274,13 @@ class SpoonacularServiceTest {
     @Test
     void getRecipesByName_ShouldThrowBadGateway_WhenSpoonacularReturnsClientErrorOtherThanPaymentRequired() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenThrow(new HttpClientErrorException(BAD_REQUEST));
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipesByName("pasta")
+                () -> spoonacularService.getRecipesByName("pasta", Taste.EMPTY, 20)
         );
 
         // Assert
@@ -501,7 +503,7 @@ class SpoonacularServiceTest {
                 .build();
 
         when(restTemplate.getForObject(
-                contains("query=pasta"),
+                uriContaining("query=pasta"),
                 eq(SpoonacularComplexSearchResponse.class)
         )).thenReturn(response);
 
@@ -509,7 +511,7 @@ class SpoonacularServiceTest {
                 .thenReturn(recipeResponse);
 
         // Act
-        List<Recipe> result = spoonacularService.getRecipesByName("pasta");
+        List<Recipe> result = spoonacularService.getRecipesByName("pasta", Taste.EMPTY, 20);
 
         // Assert
         assertNotNull(result);
@@ -536,7 +538,7 @@ class SpoonacularServiceTest {
                 .build();
 
         when(restTemplate.getForObject(
-                contains("query=chicken%20pasta"),
+                uriContaining("query=chicken%20pasta"),
                 eq(SpoonacularComplexSearchResponse.class)
         )).thenReturn(response);
 
@@ -544,7 +546,7 @@ class SpoonacularServiceTest {
                 .thenReturn(recipeResponse);
 
         // Act
-        List<Recipe> result = spoonacularService.getRecipesByName("chicken pasta");
+        List<Recipe> result = spoonacularService.getRecipesByName("chicken pasta", Taste.EMPTY, 20);
 
         // Assert
         assertEquals(1, result.size());
@@ -555,13 +557,13 @@ class SpoonacularServiceTest {
     @Test
     void getRecipesByName_ShouldThrowBadGateway_WhenSpoonacularResponseIsNull() {
         // Arrange
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(null);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipesByName("pasta")
+                () -> spoonacularService.getRecipesByName("pasta", Taste.EMPTY, 20)
         );
 
         // Assert
@@ -575,13 +577,13 @@ class SpoonacularServiceTest {
         SpoonacularComplexSearchResponse response = new SpoonacularComplexSearchResponse();
         response.setResults(null);
 
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
 
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> spoonacularService.getRecipesByName("pasta")
+                () -> spoonacularService.getRecipesByName("pasta", Taste.EMPTY, 20)
         );
 
         // Assert
@@ -605,20 +607,70 @@ class SpoonacularServiceTest {
                 .title("Spaghetti")
                 .build();
 
-        when(restTemplate.getForObject(anyString(), eq(SpoonacularComplexSearchResponse.class)))
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(response);
         when(spoonacularRecipeMapper.toRecipe(recipe))
                 .thenReturn(recipeResponse);
 
         // Act
-        List<Recipe> result = spoonacularService.getRecipesByName(name);
+        List<Recipe> result = spoonacularService.getRecipesByName(name, Taste.EMPTY, 20);
 
         // Assert
         assertEquals(1, result.size());
-        ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
-        verify(restTemplate).getForObject(urlCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
-        String capturedUrl = urlCaptor.getValue();
-        assertTrue(capturedUrl.contains("type=main+course"));
+        String capturedUrl = searchedUrl();
+        assertTrue(capturedUrl.contains("type=main%20course"));
         assertFalse(capturedUrl.contains("query="));
+    }
+
+    @Test
+    void getPopularRecipes_ShouldSendTheWholeTaste() {
+        // Arrange
+        Taste taste = new Taste(
+                List.of(Cuisine.ITALIAN, Cuisine.MIDDLE_EASTERN),
+                Diet.VEGETARIAN,
+                List.of(Intolerance.TREE_NUT, Intolerance.PEANUT),
+                List.of("blue cheese", "olives"));
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
+                .thenReturn(SpoonacularComplexSearchResponse.builder().results(List.of()).build());
+
+        // Act
+        spoonacularService.getPopularRecipes(taste, 15, 10);
+
+        // Assert
+        String url = searchedUrl();
+        assertAll(
+                () -> assertTrue(url.contains("sort=popularity")),
+                () -> assertTrue(url.contains("offset=15")),
+                () -> assertTrue(url.contains("number=10")),
+                () -> assertTrue(url.contains("cuisine=italian%2Cmiddle%20eastern")),
+                () -> assertTrue(url.contains("diet=vegetarian")),
+                () -> assertTrue(url.contains("intolerances=tree%20nut%2Cpeanut")),
+                () -> assertTrue(url.contains("excludeIngredients=blue%20cheese%2Colives%2Calmond%2Ccashew"), "tree nuts also by name")
+        );
+    }
+
+    @Test
+    void getRecipesByName_ShouldNotLetTheNameAddParameters() {
+        // Arrange
+        when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
+                .thenReturn(SpoonacularComplexSearchResponse.builder().results(List.of()).build());
+
+        // Act
+        spoonacularService.getRecipesByName("mac&number=100 {x} +", Taste.EMPTY, 20);
+
+        // Assert
+        String url = searchedUrl();
+        assertTrue(url.contains("query=mac%26number%3D100%20%7Bx%7D%20%2B"), url);
+        assertFalse(url.contains("sort="));
+    }
+
+    private String searchedUrl() {
+        ArgumentCaptor<URI> uriCaptor = ArgumentCaptor.forClass(URI.class);
+        verify(restTemplate).getForObject(uriCaptor.capture(), eq(SpoonacularComplexSearchResponse.class));
+        return uriCaptor.getValue().toString();
+    }
+
+    private static URI uriContaining(String part) {
+        return argThat(uri -> uri != null && uri.toString().contains(part));
     }
 }

@@ -14,6 +14,7 @@ import java.util.List;
 public interface SpoonacularRecipeMapper {
 
     @Mapping(source = "image", target = "imageUrl")
+    @Mapping(source = "aggregateLikes", target = "likes")
     Recipe toRecipe(SpoonacularRecipeResponse dto);
 
     @Mapping(source = "id", target = "externalId")

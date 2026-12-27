@@ -19,4 +19,7 @@ public class SpoonacularRecipeResponse {
     private Long servings;
     private String summary;
     private Float healthScore;
+    private String sourceName;
+    private String sourceUrl;
+    private Integer aggregateLikes;
 }
