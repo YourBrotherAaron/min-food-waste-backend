@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -19,4 +21,6 @@ public class RecipeResponse {
     private Float healthScore;
     private String sourceName;
     private String sourceUrl;
+    private List<String> diets;
+    private List<String> ingredients;
 }

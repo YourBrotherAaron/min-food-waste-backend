@@ -87,6 +87,7 @@ class SpoonacularServiceTest {
                 () -> assertTrue(capturedUrl.contains("number=30")),
                 () -> assertTrue(capturedUrl.contains("sort=random")),
                 () -> assertTrue(capturedUrl.contains("addRecipeInformation=true")),
+                () -> assertTrue(capturedUrl.contains("fillIngredients=true")),
                 () -> assertTrue(capturedUrl.contains("type=main%20course"))
         );
 

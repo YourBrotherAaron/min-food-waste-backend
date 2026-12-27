@@ -20,4 +20,6 @@ public class Recipe {
     private String sourceName;
     private String sourceUrl;
     private Integer likes;
+    private List<String> diets;
+    private List<String> ingredients;
 }

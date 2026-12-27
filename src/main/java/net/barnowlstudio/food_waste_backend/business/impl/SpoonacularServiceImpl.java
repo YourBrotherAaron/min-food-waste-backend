@@ -139,6 +139,7 @@ public class SpoonacularServiceImpl implements SpoonacularService {
         params.put(API_KEY_PARAM, apiKey);
         params.put("number", number);
         params.put("addRecipeInformation", true);
+        params.put("fillIngredients", true);
         if (!taste.cuisines().isEmpty()) {
             params.put("cuisine", toNames(taste.cuisines()));
         }

@@ -15,6 +15,7 @@ public interface SpoonacularRecipeMapper {
 
     @Mapping(source = "image", target = "imageUrl")
     @Mapping(source = "aggregateLikes", target = "likes")
+    @Mapping(source = "missedIngredients", target = "ingredients")
     Recipe toRecipe(SpoonacularRecipeResponse dto);
 
     @Mapping(source = "id", target = "externalId")
@@ -22,6 +23,17 @@ public interface SpoonacularRecipeMapper {
     @Mapping(source = "analyzedInstructions", target = "instructions")
     @Mapping(source = "extendedIngredients", target = "ingredients")
     DetailedRecipe toDetailedRecipe(SpoonacularDetailedRecipeResponse dto);
+
+    default List<String> toIngredientNames(List<SpoonacularExtendedIngredientDto> dtos) {
+        if (dtos == null) {
+            return List.of();
+        }
+        return dtos.stream()
+                .map(SpoonacularExtendedIngredientDto::getName)
+                .filter(name -> name != null && !name.isBlank())
+                .distinct()
+                .toList();
+    }
 
     // Spoonacular's own amount can be in any unit, but it also sends it in US and in metric units
     default Ingredient toIngredient(SpoonacularExtendedIngredientDto dto) {
