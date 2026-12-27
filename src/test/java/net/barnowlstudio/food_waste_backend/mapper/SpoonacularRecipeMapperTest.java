@@ -3,9 +3,13 @@ package net.barnowlstudio.food_waste_backend.mapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.barnowlstudio.food_waste_backend.domain.Ingredient;
+import net.barnowlstudio.food_waste_backend.domain.Recipe;
 import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularExtendedIngredientDto;
+import net.barnowlstudio.food_waste_backend.dto.external.SpoonacularRecipeResponse;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -36,5 +40,28 @@ class SpoonacularRecipeMapperTest {
 
         assertEquals("1.0 cup", flour.getAmount() + " " + flour.getUnit());
         assertEquals("1.0 cup", flour.getMetricAmount() + " " + flour.getMetricUnit());
+    }
+
+    @Test
+    void toRecipe_ShouldKeepDietsAndEveryIngredientOnce() {
+        SpoonacularRecipeResponse response = new SpoonacularRecipeResponse();
+        response.setDiets(List.of("gluten free", "dairy free"));
+        response.setMissedIngredients(List.of(named("beef"), named("sugar"), named("beef"), named(null)));
+
+        Recipe recipe = mapper.toRecipe(response);
+
+        assertEquals(List.of("gluten free", "dairy free"), recipe.getDiets());
+        assertEquals(List.of("beef", "sugar"), recipe.getIngredients());
+    }
+
+    @Test
+    void toRecipe_ShouldHaveNoIngredients_WhenSpoonacularSendsNone() {
+        assertEquals(List.of(), mapper.toRecipe(new SpoonacularRecipeResponse()).getIngredients());
+    }
+
+    private static SpoonacularExtendedIngredientDto named(String name) {
+        SpoonacularExtendedIngredientDto ingredient = new SpoonacularExtendedIngredientDto();
+        ingredient.setName(name);
+        return ingredient;
     }
 }
