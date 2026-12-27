@@ -9,6 +9,7 @@ import net.barnowlstudio.food_waste_backend.persistence.database.IngredientDBRep
 import net.barnowlstudio.food_waste_backend.persistence.database.RecipeDBRepository;
 import net.barnowlstudio.food_waste_backend.persistence.entity.DetailedRecipeEntity;
 import net.barnowlstudio.food_waste_backend.persistence.entity.IngredientEntity;
+import net.barnowlstudio.food_waste_backend.persistence.entity.RecipeIngredientEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -117,13 +118,13 @@ class RecipeEntityResolverTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void findOrCreate_ShouldNotCreateDuplicateIngredient_WhenRecipeHasSameIngredientTwice() {
+    void findOrCreate_ShouldKeepBothAmounts_WhenRecipeHasSameIngredientTwice() {
         DetailedRecipe recipe = DetailedRecipe.builder()
                 .externalId(99L)
                 .title("pasta")
                 .ingredients(List.of(
                         Ingredient.builder().name("garlic").amount("2").unit("cloves").build(),
-                        Ingredient.builder().name("garlic").amount("4").unit("cloves").build()
+                        Ingredient.builder().name("garlic").amount("4").unit("tsps").build()
                 ))
                 .instructions(List.of())
                 .build();
@@ -131,7 +132,8 @@ class RecipeEntityResolverTest extends AbstractIntegrationTest {
         DetailedRecipeEntity result = resolver.findOrCreate(recipe);
 
         assertEquals(1, ingredientDBRepository.count());
-        assertEquals(1, result.getIngredients().size());
+        assertEquals(List.of("2", "4"), result.getIngredients().stream().map(RecipeIngredientEntity::getAmount).toList());
+        repo.flush();
     }
 
     @Test

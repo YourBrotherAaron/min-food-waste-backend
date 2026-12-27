@@ -27,4 +27,11 @@ public class IngredientDTO {
 
     @Size(max = 255, message = "Ingredient unit cannot exceed 255 characters")
     private String unit;
+
+    // The same amount in grams or millilitres. Things such as eggs and spoons stay as they are.
+    @Size(max = 255, message = "Metric amount cannot exceed 255 characters")
+    private String metricAmount;
+
+    @Size(max = 255, message = "Metric unit cannot exceed 255 characters")
+    private String metricUnit;
 }

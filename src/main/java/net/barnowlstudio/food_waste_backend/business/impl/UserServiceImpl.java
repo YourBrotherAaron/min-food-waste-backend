@@ -8,6 +8,7 @@ import net.barnowlstudio.food_waste_backend.business.PasswordResetService;
 import net.barnowlstudio.food_waste_backend.business.RefreshTokenService;
 import net.barnowlstudio.food_waste_backend.business.UserService;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
+import net.barnowlstudio.food_waste_backend.domain.Units;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.persistence.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,6 +56,15 @@ public class UserServiceImpl implements UserService {
         }
 
         return saved;
+    }
+
+    @Override
+    @Transactional
+    public User updateUnits(Long userId, Units units) {
+        User existing = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        return userRepository.save(existing.toBuilder().units(units).build());
     }
 
     @Override

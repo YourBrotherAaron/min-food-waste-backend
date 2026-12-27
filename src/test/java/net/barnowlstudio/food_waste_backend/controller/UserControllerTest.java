@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -211,6 +212,41 @@ class UserControllerTest extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(
                                 new ChangePasswordRequest("Password1!", "NewPassword1!", "NewPassword1!")
                         )))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void updateUnits_ShouldBeMetricUntilChanged_AndSurviveOtherChanges() throws Exception {
+        Cookie cookie = registerAndGetCookie("test@email.com");
+        mockMvc.perform(get("/api/users/me").cookie(cookie)).andExpect(jsonPath("$.units").value("METRIC"));
+
+        mockMvc.perform(put("/api/users/me/units").cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"units\":\"US\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.units").value("US"))
+                .andExpect(jsonPath("$.email").value("test@email.com"));
+
+        mockMvc.perform(patch("/api/users/me/update").cookie(cookie)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"New name\"}"))
+                .andExpect(jsonPath("$.units").value("US"));
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"test@email.com\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(jsonPath("$.units").value("US"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"units\":\"STONES\"}", "{}"})
+    void updateUnits_ShouldReturn400_WhenInvalid(String json) throws Exception {
+        mockMvc.perform(put("/api/users/me/units").cookie(registerAndGetCookie("test@email.com"))
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateUnits_ShouldReturn401_WhenNotAuthenticated() throws Exception {
+        mockMvc.perform(put("/api/users/me/units")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"units\":\"US\"}"))
                 .andExpect(status().isUnauthorized());
     }
 }

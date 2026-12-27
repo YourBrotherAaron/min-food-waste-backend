@@ -1,5 +1,6 @@
 package net.barnowlstudio.food_waste_backend.persistence.entity;
 
+import net.barnowlstudio.food_waste_backend.domain.Units;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
@@ -26,4 +27,9 @@ public class UserEntity {
     private String password;
 
     private Instant emailVerifiedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private Units units = Units.METRIC;
 }

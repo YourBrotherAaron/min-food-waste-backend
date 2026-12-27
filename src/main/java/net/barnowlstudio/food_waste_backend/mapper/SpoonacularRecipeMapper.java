@@ -23,8 +23,20 @@ public interface SpoonacularRecipeMapper {
     @Mapping(source = "extendedIngredients", target = "ingredients")
     DetailedRecipe toDetailedRecipe(SpoonacularDetailedRecipeResponse dto);
 
-    @Mapping(target = "id", ignore = true)
-    Ingredient toIngredient(SpoonacularExtendedIngredientDto dto);
+    // Spoonacular's own amount can be in any unit, but it also sends it in US and in metric units
+    default Ingredient toIngredient(SpoonacularExtendedIngredientDto dto) {
+        SpoonacularMeasuresDto measures = dto.getMeasures();
+        SpoonacularMeasureUnitDto us = measures == null ? null : measures.getUs();
+        SpoonacularMeasureUnitDto metric = measures == null ? null : measures.getMetric();
+
+        return Ingredient.builder()
+                .name(dto.getName())
+                .amount(us == null ? dto.getAmount() : String.valueOf(us.getAmount()))
+                .unit(us == null ? dto.getUnit() : us.getUnitShort())
+                .metricAmount(metric == null ? dto.getAmount() : String.valueOf(metric.getAmount()))
+                .metricUnit(metric == null ? dto.getUnit() : metric.getUnitShort())
+                .build();
+    }
 
     default List<Instruction> toInstructions(List<SpoonacularAnalyzedInstructionDto> dtos) {
         if (dtos == null || dtos.isEmpty()) {
