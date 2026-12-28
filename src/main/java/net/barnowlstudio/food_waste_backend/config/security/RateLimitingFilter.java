@@ -68,6 +68,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 bucket = authBuckets.get(userId + path, k -> newBucket(10, 3600));
             }
 
+        } else if ("POST".equals(method) && path.equals("/api/users/me/delete")) {
+            // Asks for the password, so it could be used to guess it
+            String userId = getAuthenticatedUserId();
+            if (userId != null) {
+                bucket = authBuckets.get(userId + path, k -> newBucket(5, 3600));
+            }
+
         } else if (isRead && path.equals("/api/recipes/search")) {
             String userId = getAuthenticatedUserId();
             if (userId != null) {

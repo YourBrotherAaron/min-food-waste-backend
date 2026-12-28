@@ -15,7 +15,6 @@ import net.barnowlstudio.food_waste_backend.dto.request.ResetPasswordRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.SignupRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.VerifyEmailRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -32,7 +31,6 @@ public class AuthController {
     private final AuthService authService;
     private final EmailVerificationService emailVerificationService;
     private final PasswordResetService passwordResetService;
-    private final AuthCookieFactory authCookieFactory;
     private final AuthSessionResponses authSessionResponses;
 
     /** Always 202: the answer must not show which addresses have an account. Also used to send the email again. */
@@ -89,9 +87,6 @@ public class AuthController {
             @CookieValue(name = AuthCookieFactory.REFRESH_TOKEN_NAME, required = false) String refreshToken
     ) {
         authService.logout(refreshToken);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearAccessCookie().toString())
-                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearRefreshCookie().toString())
-                .build();
+        return authSessionResponses.signedOut();
     }
 }

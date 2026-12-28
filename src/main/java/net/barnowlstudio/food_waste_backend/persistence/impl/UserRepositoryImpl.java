@@ -8,6 +8,7 @@ import net.barnowlstudio.food_waste_backend.persistence.database.UserDBRepositor
 import net.barnowlstudio.food_waste_backend.persistence.entity.UserEntity;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Repository
@@ -33,6 +34,16 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public void deleteUnfinishedByEmail(String email) {
         userDBRepository.deleteUnfinishedByEmail(email);
+    }
+
+    @Override
+    public int deleteUnfinishedWithoutLinkSince(Instant cutoff) {
+        return userDBRepository.deleteUnfinishedWithoutLinkSince(cutoff);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        userDBRepository.deleteUserById(id);
     }
 
     @Override

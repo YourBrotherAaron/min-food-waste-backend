@@ -23,9 +23,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class RecipeRecommendationServiceTest {
     private static final Taste TASTE = new Taste(
-            List.of(Cuisine.ITALIAN), Diet.VEGAN, List.of(Intolerance.PEANUT), List.of("olives"));
+            List.of(Cuisine.ITALIAN), Diet.VEGAN, List.of(Intolerance.PEANUT), List.of("olives"), true);
     private static final Taste ANY_CUISINE = new Taste(
-            List.of(), Diet.VEGAN, List.of(Intolerance.PEANUT), List.of("olives"));
+            List.of(), Diet.VEGAN, List.of(Intolerance.PEANUT), List.of("olives"), true);
 
     @Mock
     private SpoonacularService spoonacularService;

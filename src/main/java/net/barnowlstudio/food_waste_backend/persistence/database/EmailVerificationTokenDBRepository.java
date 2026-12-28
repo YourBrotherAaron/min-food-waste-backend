@@ -35,4 +35,8 @@ public interface EmailVerificationTokenDBRepository extends JpaRepository<EmailV
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from EmailVerificationTokenEntity t where t.userId = :userId")
     void deleteByUserId(@Param("userId") Long userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from EmailVerificationTokenEntity t where t.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }

@@ -18,6 +18,6 @@ public class TasteServiceImpl implements TasteService {
 
     @Override
     public Taste saveTaste(Long userId, Taste taste) {
-        return tasteRepository.save(userId, taste);
+        return tasteRepository.save(userId, taste.withoutUnusedConsent());
     }
 }

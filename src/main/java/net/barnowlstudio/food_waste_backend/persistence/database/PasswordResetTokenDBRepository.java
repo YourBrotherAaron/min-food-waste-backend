@@ -35,4 +35,8 @@ public interface PasswordResetTokenDBRepository extends JpaRepository<PasswordRe
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from PasswordResetTokenEntity t where t.userId = :userId")
     void deleteByUserId(@Param("userId") Long userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from PasswordResetTokenEntity t where t.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }

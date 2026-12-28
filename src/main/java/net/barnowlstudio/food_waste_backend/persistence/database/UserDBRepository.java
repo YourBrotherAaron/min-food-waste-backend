@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Repository
@@ -23,6 +24,20 @@ public interface UserDBRepository extends JpaRepository<UserEntity, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from UserEntity u where u.email = :email and u.emailVerifiedAt is null and u.password is null")
     void deleteUnfinishedByEmail(@Param("email") String email);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            delete from UserEntity u
+            where u.emailVerifiedAt is null and u.password is null
+              and not exists (
+                  select t.id from EmailVerificationTokenEntity t where t.userId = u.id and t.expiresAt >= :cutoff)
+            """)
+    int deleteUnfinishedWithoutLinkSince(@Param("cutoff") Instant cutoff);
+
+    // One statement: the database deletes the plans, favourites, taste and tokens (ON DELETE CASCADE)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from UserEntity u where u.id = :id")
+    void deleteUserById(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from UserEntity u where u.id = :id")

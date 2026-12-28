@@ -9,7 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
-/** The answer to every request that opens or refreshes a session: both cookies, and the user. */
+/** The answers to requests that open, refresh or end a session, with both cookies. */
 @Component
 @RequiredArgsConstructor
 public class AuthSessionResponses {
@@ -21,5 +21,12 @@ public class AuthSessionResponses {
                 .header(HttpHeaders.SET_COOKIE, authCookieFactory.createAccessCookie(session.accessToken()).toString())
                 .header(HttpHeaders.SET_COOKIE, authCookieFactory.createRefreshCookie(session.refreshToken()).toString())
                 .body(userMapper.toAuthResponse(session.user()));
+    }
+
+    public ResponseEntity<Void> signedOut() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearAccessCookie().toString())
+                .header(HttpHeaders.SET_COOKIE, authCookieFactory.clearRefreshCookie().toString())
+                .build();
     }
 }

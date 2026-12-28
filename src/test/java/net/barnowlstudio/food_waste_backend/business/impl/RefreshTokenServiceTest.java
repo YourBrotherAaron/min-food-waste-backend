@@ -139,10 +139,11 @@ class RefreshTokenServiceTest extends AbstractIntegrationTest {
     void create_ShouldLast14DaysUnused_And90DaysInTotal() {
         String hash = secureTokenGenerator.hash(newSession());
 
-        assertEquals(1, count("token_hash = ? AND expires_at BETWEEN now() + interval '14 days' - interval '1 minute' "
-                + "AND now() + interval '14 days' + interval '1 minute'", hash));
-        assertEquals(1, count("token_hash = ? AND session_expires_at BETWEEN now() + interval '90 days' - interval '1 minute' "
-                + "AND now() + interval '90 days' + interval '1 minute'", hash));
+        // In hours: the database counts days in local time, which is an hour off when the clocks change in between
+        assertEquals(1, count("token_hash = ? AND expires_at BETWEEN now() + interval '336 hours' - interval '1 minute' "
+                + "AND now() + interval '336 hours' + interval '1 minute'", hash));
+        assertEquals(1, count("token_hash = ? AND session_expires_at BETWEEN now() + interval '2160 hours' - interval '1 minute' "
+                + "AND now() + interval '2160 hours' + interval '1 minute'", hash));
     }
 
     @Test

@@ -86,6 +86,18 @@ public class UserServiceImpl implements UserService {
         return authSessionFactory.openFor(saved);
     }
 
+    // Needs the password, so nobody can do this on a computer where someone forgot to sign out
+    @Override
+    @Transactional
+    public void deleteAccount(Long userId, String password) {
+        User existing = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        requirePassword(existing, password);
+
+        userRepository.deleteById(userId);
+    }
+
     private void requirePassword(User user, String password) {
         if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
             throw new IncorrectPasswordException();

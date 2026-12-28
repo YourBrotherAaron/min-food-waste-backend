@@ -73,6 +73,7 @@ class RateLimitingFilterTest {
             "POST,  /api/auth/register,          /api/auth/%72egister,          3",
             "POST,  /api/auth/forgot-password,   /api/auth/%66orgot-password,   3",
             "PATCH, /api/users/me/update,        /api/users/me/%75pdate,        10",
+            "POST,  /api/users/me/delete,        /api/users/me/%64elete,        5",
             "GET,   /api/recipes/search,         /api/recipes/%73earch,         20",
             "GET,   /api/recipes/load-recipes,   /api/recipes/%6Coad-recipes,   5"
     })

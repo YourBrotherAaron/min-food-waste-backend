@@ -15,4 +15,7 @@ public interface UserService {
 
     /** Ends every session of the user and returns a new one for this device. */
     AuthSession changePassword(Long userId, String currentPassword, String newPassword);
+
+    /** Deletes the account and everything in it, for good. */
+    void deleteAccount(Long userId, String password);
 }

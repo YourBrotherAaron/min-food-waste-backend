@@ -7,6 +7,7 @@ import net.barnowlstudio.food_waste_backend.config.security.AuthenticatedUser;
 import net.barnowlstudio.food_waste_backend.domain.AuthSession;
 import net.barnowlstudio.food_waste_backend.domain.User;
 import net.barnowlstudio.food_waste_backend.dto.request.ChangePasswordRequest;
+import net.barnowlstudio.food_waste_backend.dto.request.DeleteAccountRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUnitsRequest;
 import net.barnowlstudio.food_waste_backend.dto.request.UpdateUserRequest;
 import net.barnowlstudio.food_waste_backend.dto.response.user.AuthResponse;
@@ -60,5 +61,16 @@ public class UserController {
                 user.id(), request.getCurrentPassword(), request.getNewPassword());
 
         return authSessionResponses.signedIn(session);
+    }
+
+    // Not DELETE: that doesn't reliably carry a body, and the password doesn't belong in the address
+    @PostMapping("/me/delete")
+    public ResponseEntity<Void> deleteAccount(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Valid @RequestBody DeleteAccountRequest request
+    ) {
+        userService.deleteAccount(user.id(), request.password());
+
+        return authSessionResponses.signedOut();
     }
 }

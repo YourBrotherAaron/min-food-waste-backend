@@ -630,7 +630,8 @@ class SpoonacularServiceTest {
                 List.of(Cuisine.ITALIAN, Cuisine.MIDDLE_EASTERN),
                 Diet.VEGETARIAN,
                 List.of(Intolerance.TREE_NUT, Intolerance.PEANUT),
-                List.of("blue cheese", "olives"));
+                List.of("blue cheese", "olives"),
+                true);
         when(restTemplate.getForObject(any(URI.class), eq(SpoonacularComplexSearchResponse.class)))
                 .thenReturn(SpoonacularComplexSearchResponse.builder().results(List.of()).build());
 
