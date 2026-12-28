@@ -13,4 +13,5 @@ public interface EmailVerificationTokenRepository {
     /** @return false when the link was already used, replaced or expired */
     boolean use(String tokenHash, Instant now);
     void deleteByUserId(Long userId);
+    int deleteExpiredBefore(Instant cutoff);
 }

@@ -6,6 +6,7 @@ import net.barnowlstudio.food_waste_backend.domain.Cuisine;
 import net.barnowlstudio.food_waste_backend.domain.Diet;
 import net.barnowlstudio.food_waste_backend.domain.Intolerance;
 
+import java.time.Instant;
 import java.util.List;
 
 @Data
@@ -31,4 +32,6 @@ public class TasteEntity {
 
     @Column(nullable = false)
     private List<String> dislikedIngredients;
+
+    private Instant allergyConsentAt;
 }

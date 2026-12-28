@@ -1,5 +1,7 @@
 package net.barnowlstudio.food_waste_backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -16,6 +18,13 @@ public record TasteDTO(
         @NotNull @Size(max = 20, message = "At most 20 ingredients")
         List<@NotNull @Pattern(
                 regexp = "\\p{L}[\\p{L} '-]{0,39}",
-                message = "Use only letters, at most 40 per ingredient") String> dislikedIngredients
+                message = "Use only letters, at most 40 per ingredient") String> dislikedIngredients,
+        // Leaving it out means no
+        Boolean allergyConsent
 ) {
+    @JsonIgnore
+    @AssertTrue(message = "Allergies need your permission")
+    public boolean isAllowedToStoreAllergies() {
+        return Boolean.TRUE.equals(allergyConsent) || intolerances == null || intolerances.isEmpty();
+    }
 }

@@ -35,4 +35,9 @@ public class EmailVerificationTokenRepositoryImpl implements EmailVerificationTo
     public void deleteByUserId(Long userId) {
         tokenDBRepository.deleteByUserId(userId);
     }
+
+    @Override
+    public int deleteExpiredBefore(Instant cutoff) {
+        return tokenDBRepository.deleteExpiredBefore(cutoff);
+    }
 }
