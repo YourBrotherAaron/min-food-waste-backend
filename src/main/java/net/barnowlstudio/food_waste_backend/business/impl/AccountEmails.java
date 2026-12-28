@@ -49,7 +49,7 @@ public class AccountEmails {
                 Your Foodie Planner account now uses a different email address. You can no longer log in with this one.
 
                 If that was you, you don't have to do anything. If it wasn't you, let us know:
-                contact@foodieplanner.net
+                contact@barnowlstudio.net
 
                 Foodie Planner
                 """);
